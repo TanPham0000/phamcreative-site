@@ -89,6 +89,7 @@ const t = {
     nl: 'Je krijgt vooraf een deck met de look en een shotlist. Op de dag weet de crew precies wat er geschoten moet worden.',
   },
 };
+const statText = (v: string | { en: string; nl: string }) => (typeof v === 'string' ? v : v[lang]);
 ---
 
 <section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
@@ -147,7 +148,7 @@ const t = {
         {s.highlight.stats.map((st) => (
           <div class="border-t border-paper/30 pt-5" data-reveal>
             <dt class="mt-2 text-paper/70">{st.label[lang]}</dt>
-            <dd class="stat-num text-red" data-count={parseInt(st.value.replace(/[^0-9]/g, '')) || undefined}>{st.value}</dd>
+            <dd class="stat-num text-red" data-count={parseInt(statText(st.value).replace(/[^0-9]/g, '')) || undefined}>{statText(st.value)}</dd>
           </div>
         ))}
       </dl>

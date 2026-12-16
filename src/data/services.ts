@@ -38,7 +38,7 @@ export type ServicePage = {
   /** One big sentence under the hero. */
   statement?: T;
   /** A case with real results, shown large with its numbers. */
-  highlight?: { project: string; title: T; text: T; stats: { value: string; label: T }[] };
+  highlight?: { project: string; title: T; text: T; stats: { value: string | T; label: T }[] };
   /** What you get, as a grid of short items. */
   deliverables?: { h: T; p: T }[];
   /** How a job runs, in steps. */
@@ -103,7 +103,7 @@ export const servicePages: ServicePage[] = [
       },
       stats: [
         { value: '100,000+', label: { en: 'views on LinkedIn and Instagram', nl: 'weergaven op LinkedIn en Instagram' } },
-        { value: '1 day', label: { en: 'from stage to feed', nl: 'van podium naar feed' } },
+        { value: { en: '1 day', nl: '1 dag' }, label: { en: 'from stage to feed', nl: 'van podium naar feed' } },
       ],
     },
     path: '/services/photography',

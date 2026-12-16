@@ -165,12 +165,14 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   // Count-up numbers. Keeps any suffix such as "+".
   gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
-    const suffix = el.textContent?.replace(/[\d.,\s]/g, '') ?? '';
+    const suffix = el.textContent?.trim().replace(/^[\d.,]+/, '') ?? ''; // "+", " day"
+    // Thousands separator per language: 100,000 in English, 100.000 in Dutch.
+    const fmt = new Intl.NumberFormat(document.documentElement.lang.startsWith('nl') ? 'nl-NL' : 'en-GB');
     const obj = { v: 0 };
     gsap.to(obj, {
       v: target, duration: 1.8, ease: 'power3.out',
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      onUpdate: () => (el.textContent = Math.round(obj.v) + suffix),
+      onUpdate: () => (el.textContent = fmt.format(Math.round(obj.v)) + suffix),
     });
   });
 });
