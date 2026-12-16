@@ -44,13 +44,10 @@ const t = {
     nl: 'Een event gebeurt één keer. Iedereen die er niet was, ziet het door wat wij vastleggen.',
   },
   figs: [
-    { n: '2020', count: 2020, l: { en: 'Founded in Amsterdam', nl: 'Opgericht in Amsterdam' } },
-    { n: '350+', count: 350, l: { en: 'Projects delivered', nl: 'Projecten opgeleverd' } },
-    { n: 'Europe', l: { en: 'Trade fairs and conferences', nl: 'Beurzen en congressen' } },
-    { n: 'Same day', l: { en: 'Delivery on same-day packages', nl: 'Levering bij same-day pakketten' } },
-  ],
-  figEurope: { en: 'Europe', nl: 'Europa' },
-  figSame: { en: 'Same day', nl: 'Zelfde dag' },
+    { n: { en: '350+', nl: '350+' }, count: 350, l: { en: 'Projects delivered', nl: 'Projecten opgeleverd' } },
+    { n: { en: 'Europe', nl: 'Europa' }, l: { en: 'Trade fairs and conferences', nl: 'Beurzen en congressen' } },
+    { n: { en: 'Same day', nl: 'Zelfde dag' }, l: { en: 'Delivery on same-day packages', nl: 'Levering bij same-day pakketten' }, hl: true },
+  ] as { n: { en: string; nl: string }; count?: number; l: { en: string; nl: string }; hl?: boolean }[],
   crewH: { en: 'The crew', nl: 'De crew' },
   crewP: { en: 'Photographers, filmmakers and editors who know trade fair halls and conference stages.', nl: 'Fotografen, filmmakers en editors die beurshallen en congrespodia kennen.' },
   partnersH: { en: 'Partners', nl: 'Partners' },
@@ -103,10 +100,10 @@ const snaps = [
 
 <section class="wrap pb-[var(--section)]">
   <div class="figs">
-    {t.figs.map((f, i) => (
-      <div class:list={['fig', i === 3 && 'fig-hl']} data-reveal>
+    {t.figs.map((f) => (
+      <div class:list={['fig', f.hl && 'fig-hl']} data-reveal>
         <span class="text-ink-2">{f.l[lang]}</span>
-        <span class="num" data-count={f.count}>{i === 2 ? t.figEurope[lang] : i === 3 ? t.figSame[lang] : f.n}</span>
+        <span class="num" data-count={f.count}>{f.n[lang]}</span>
       </div>
     ))}
   </div>
@@ -199,7 +196,7 @@ const snaps = [
   .drift.over { z-index: 3; }
   @media (max-width: 767px) { .drift { width: 7rem !important; } .drift:nth-child(odd) { display: none; } }
 
-  .figs { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .figs { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fig { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 15rem; padding: 1.5rem; border-radius: 0.5rem; background: var(--color-paper-2); }
   .vibe { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: clamp(9rem, 15vw, 15rem); gap: var(--gap-photo); padding-inline: var(--gap-photo); }
   .v { position: relative; overflow: hidden; margin: 0; }
@@ -213,7 +210,7 @@ const snaps = [
   .fig-hl { background: var(--color-red); color: var(--color-paper); }
   .fig-hl .text-ink-2, .fig-hl .text-ink { color: var(--color-paper); }
   .num { align-self: flex-end; font-family: var(--font-heading); font-weight: 600; font-size: clamp(2.5rem, 1.5rem + 3vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
-  @media (max-width: 900px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fig { min-height: 11rem; } }
+  @media (max-width: 900px) { .figs { grid-template-columns: 1fr; } .fig { min-height: 9rem; } }
   /* Narrow phones: one-word figures (Europe, Europa) are wider than the half-width card. */
   @media (max-width: 385px) { .num { font-size: 9vw; } }
 
