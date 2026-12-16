@@ -142,7 +142,7 @@ export const servicePages: ServicePage[] = [
           en: 'Portraits and office photos for your image bank, outside of events.',
           nl: 'Portretten en sfeerfoto’s voor je beeldbank, los van events.',
         },
-        link: { href: '/services/image-bank', label: { en: 'Image bank', nl: 'Beeldbank' } },
+        link: { href: '/services/image-bank', label: { en: 'Employer branding', nl: 'Beeldbank' } },
       },
     ],
     packages: [
@@ -645,7 +645,7 @@ export const servicePages: ServicePage[] = [
     },
     path: '/services/image-bank',
     seo: {
-      title: { en: 'Image Bank Photography: Team & Office | PHAM. Creative', nl: 'Beeldbankfotografie: team en kantoor | PHAM. Creative' },
+      title: { en: 'Employer Branding Photography: Team & Office | PHAM. Creative', nl: 'Beeldbankfotografie: team en kantoor | PHAM. Creative' },
       description: {
         en: 'Team portraits and office photos for your image bank: website, LinkedIn, CVs and hiring. Based in Amsterdam.',
         nl: 'Teamportretten en sfeerfoto’s van je kantoor voor je beeldbank: website, LinkedIn, cv’s en werving. Gevestigd in Amsterdam.',

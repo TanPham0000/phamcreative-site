@@ -4,8 +4,8 @@ export const serviceNames: Record<string, { en: string; nl: string }> = {
   videography: { en: 'Event video', nl: 'Eventvideo' },
   stands: { en: 'Trade fair stands', nl: 'Content voor beursstands' },
   newsroom: { en: 'Event newsroom', nl: 'Eventnewsroom' },
-  multicam: { en: 'Talk recordings', nl: 'Talkregistraties' },
+  multicam: { en: 'Multicam', nl: 'Multicam' },
   retainer: { en: 'Monthly content', nl: 'Maandelijkse content' },
-  'image-bank': { en: 'Image bank', nl: 'Beeldbank' },
+  'image-bank': { en: 'Employer branding', nl: 'Beeldbank' },
   travel: { en: 'Travel photo and video', nl: 'Reisfoto en -video' },
 };
