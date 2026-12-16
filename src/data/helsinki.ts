@@ -39,8 +39,11 @@ export const helsinki = {
     } as T,
   },
 
-  // YouTube links for the films. Empty: the video section stays hidden.
-  videos: [] as { url: string; title: string }[],
+  // Films, served from public/helsinki (H.264, poster frame next to each file).
+  videos: [
+    { src: '/helsinki/slush-recap.mp4', poster: '/helsinki/slush-recap.jpg', title: { en: 'Slush 2026 recap', nl: 'Slush 2026 terugblik' }, length: '0:48' },
+    { src: '/helsinki/slush-week-vlog.mp4', poster: '/helsinki/slush-week-vlog.jpg', title: { en: 'Slush Week with the crew', nl: 'Slush Week met de crew' }, length: '2:44' },
+  ] as { src: string; poster: string; title: T; length: string }[],
 
   // The sticker experiment: fill in `result` to show the section.
   experiment: {

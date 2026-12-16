@@ -27,6 +27,6 @@ export const team: Member[] = [
   { name: 'Ricardo Korver', role: { en: 'Visual effects artist', nl: 'VFX-artiest' }, photo: ricardo, crew: true },
   { name: 'Lars Vroegop', role: { en: 'Photographer', nl: 'Fotograaf' }, photo: lars, crew: true },
   { name: 'Ryan Crowley', role: { en: 'Videographer and editor', nl: 'Videograaf en editor' }, photo: ryan, crew: true },
-  { name: 'Marco van Esch', role: { en: 'Film production partner', nl: 'Partner filmproductie' }, photo: marco, crew: false, company: 'Kinesis Films', logo: kinesisLogo },
+  { name: 'Marco van Esch', role: { en: 'Film production partner', nl: 'Partner filmproductie' }, photo: marco, crew: false, company: 'Kinesis Films', url: 'http://kinesisfilms.nl', logo: kinesisLogo },
   { name: 'Milo van Sluis', role: { en: 'Creative partner', nl: 'Creatieve partner' }, photo: milo, crew: false, company: 'Reinspire', logo: reinspireLogo, url: 'https://www.reinspire.nl/' },
 ];

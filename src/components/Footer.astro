@@ -19,7 +19,8 @@ const trail = await Promise.all(
 
 const lang = getLang(Astro.url);
 const year = new Date().getFullYear();
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const raw = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const path = /(^|\/)404$/.test(raw) ? '/' : raw; // the 404 has no Dutch twin
 const other = lang === 'en' ? 'nl' : 'en';
 const t = {
   contact: { en: 'Contact', nl: 'Contact' },
@@ -54,6 +55,7 @@ const t = {
         <ul>
           <li><a class="fl" href={localize('/', lang)}>Home</a></li>
           {nav.map((n) => <li><a class="fl" href={localize(n.href, lang)}>{n.label[lang]}</a></li>)}
+          <li><a class="fl" href={localize('/helsinki', lang)}>Slush 2026</a></li>
           <li><a class="fl" href={localize(path, other)} hreflang={other}>{other === 'nl' ? 'Nederlands' : 'English'}</a></li>
         </ul>
       </div>

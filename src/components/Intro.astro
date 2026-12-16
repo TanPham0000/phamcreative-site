@@ -1,0 +1,55 @@
+---
+/**
+ * Opening card, once per visit. Three versions to compare:
+ *   a  Card       the wordmark builds on ink, then a photo card grows to fill the screen
+ *   b  Shutter    wordmark and a frame counter, then the screen opens like a shutter
+ *   c  Viewfinder focus brackets close in on the wordmark, REC blinks, a soft flash
+ * Live: b (picked 16 Dec 2026). Preview others with ?intro=a|c. INTRO_DEFAULT in Base.astro sets it.
+ * The head script in Base.astro decides before first paint; src/scripts/intro.ts plays it.
+ */
+---
+<div class="intro" data-intro-el aria-hidden="true">
+  <div class="intro-card" data-intro-card></div>
+  <div class="intro-half intro-top" data-intro-top></div>
+  <div class="intro-half intro-bottom" data-intro-bottom></div>
+  <div class="intro-frame" data-intro-frame><i></i><i></i><i></i><i></i></div>
+  <p class="intro-mark" data-intro-mark>
+    <span>P</span><span>H</span><span>A</span><span>M</span><span class="intro-dot">.</span>
+  </p>
+  <p class="intro-meta intro-count" data-intro-count>000</p>
+  <p class="intro-meta intro-place">Amsterdam</p>
+  <p class="intro-meta intro-rec" data-intro-rec><b></b>REC</p>
+  <div class="intro-flash" data-intro-flash></div>
+</div>
+
+<style>
+  .intro { display: none; }
+  :global(html.intro-on) .intro { display: block; position: fixed; inset: 0; z-index: 400; background: var(--color-ink); color: var(--color-paper); overflow: hidden; cursor: pointer; }
+  :global(html.intro-on[data-intro='c']) .intro { background: var(--color-paper); color: var(--color-ink); }
+  :global(html.intro-on) { overflow: hidden; }
+
+  .intro-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 6vw, 7.5rem); letter-spacing: -0.04em; line-height: 1; white-space: nowrap; z-index: 3; }
+  .intro-mark span { display: inline-block; }
+  .intro-dot { color: var(--color-red); }
+
+  .intro-card { position: absolute; inset: 0; background: var(--color-paper) center / cover no-repeat; clip-path: inset(50% 50% 50% 50% round 14px); z-index: 2; }
+  .intro-half { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--color-ink); z-index: 1; display: none; }
+  .intro-top { top: 0; }
+  .intro-bottom { bottom: 0; }
+  :global(html[data-intro='b']) .intro { background: transparent; }
+  :global(html[data-intro='b']) .intro-half { display: block; }
+
+  .intro-meta { position: absolute; bottom: clamp(1.25rem, 3vw, 2.5rem); font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; z-index: 3; }
+  .intro-count { left: var(--gutter); }
+  .intro-place { right: var(--gutter); }
+  .intro-rec { left: 50%; translate: -50% 0; top: clamp(1.25rem, 3vw, 2.5rem); bottom: auto; display: flex; align-items: center; gap: 0.5rem; }
+  .intro-rec b { width: 0.6rem; height: 0.6rem; border-radius: 999px; background: var(--color-red); }
+
+  .intro-frame { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(80vw, 46rem); height: min(46vh, 22rem); opacity: 0; z-index: 3; }
+  .intro-frame i { position: absolute; width: 2.25rem; height: 2.25rem; border: 2px solid var(--color-red); }
+  .intro-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .intro-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  .intro-frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  .intro-frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .intro-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 5; pointer-events: none; }
+</style>

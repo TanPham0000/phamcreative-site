@@ -45,15 +45,21 @@ const mm = gsap.matchMedia();
 mm.add('(prefers-reduced-motion: no-preference)', () => {
   // Hero: the photo settles, the text rises.
   const heroMedia = document.querySelector('[data-hero-media]');
+  // While the opening card plays, the hero waits and starts as the card leaves.
+  const introOn = document.documentElement.classList.contains('intro-on');
+  const introPlaying = () => document.documentElement.classList.contains('intro-on');
+  const afterIntro = (fn: () => void) => (introPlaying() ? addEventListener('pham:intro-done', fn, { once: true }) : fn());
   if (heroMedia) {
-    gsap.fromTo(heroMedia, { scale: 1.14 }, { scale: 1, duration: 2.6, ease });
+    const settle = gsap.fromTo(heroMedia, { scale: 1.14 }, { scale: 1, duration: 2.6, ease, paused: introOn });
+    afterIntro(() => settle.play());
     // Parallax on the frame, not the photo, so a carousel can animate its photos.
     gsap.to(heroMedia, {
       yPercent: 12, ease: 'none',
       scrollTrigger: { trigger: heroMedia.parentElement, start: 'top top', end: 'bottom top', scrub: true },
     });
   }
-  gsap.from('[data-hero-intro]', { y: 32, autoAlpha: 0, duration: 1.3, ease, stagger: 0.08, delay: 0.55 });
+  const rise = gsap.from('[data-hero-intro]', { y: introOn ? 20 : 32, autoAlpha: 0, duration: introOn ? 1.6 : 1.3, ease: introOn ? 'power3.out' : ease, stagger: 0.1, delay: introOn ? 0.45 : 0.55, paused: introOn });
+  afterIntro(() => rise.play());
 
   // Headlines pull focus: lines rise out of a mask while sharpening.
   document.fonts.ready.then(() => {
@@ -61,18 +67,20 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
       const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', aria: 'hidden' });
       const inHero = el.closest('[data-hero]');
       gsap.set(el, { visibility: 'visible' });
-      gsap.from(split.lines, {
+      const tw = gsap.from(split.lines, {
         // Start a full mask height down (mask = line + its padding), so no
         // ascender or accent peeks out of the bottom before the line rises.
         y: (_: number, line: HTMLElement) => (line.parentElement?.offsetHeight ?? line.offsetHeight) + line.offsetHeight * 0.15,
         filter: 'blur(12px)',
-        duration: 1.3,
-        ease,
-        stagger: 0.09,
-        delay: inHero ? 0.25 : 0,
+        duration: inHero && introOn ? 1.6 : 1.3,
+        ease: inHero && introOn ? 'power3.out' : ease,
+        stagger: inHero && introOn ? 0.12 : 0.09,
+        delay: inHero ? (introOn ? 0.1 : 0.25) : 0,
         scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
         onComplete: () => gsap.set(split.lines, { clearProps: 'filter' }),
+        paused: !!inHero && introPlaying(),
       });
+      if (inHero && tw.paused()) afterIntro(() => tw.play());
     });
   });
 

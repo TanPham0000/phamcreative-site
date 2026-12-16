@@ -71,7 +71,6 @@ const t = {
           {links.map((item) => (
             <a href={localize(item.href, lang)} aria-current={isActive(item.href) ? 'page' : undefined}><span class="ln">{item.label[lang]}</span></a>
           ))}
-          <a href={localize(path, other)} hreflang={other} lang={other}><span class="ln">{other === 'nl' ? 'Nederlands' : 'English'}</span></a>
         </div>
         <a href={localize('/services', lang)} class="label">{t.all[lang]} <span aria-hidden="true">→</span></a>
         <ul class="grid-cards">
@@ -87,7 +86,10 @@ const t = {
             </>
           ))}
         </ul>
-        <a href={`mailto:${contact.email}`} class="mail" data-cta="nav-panel">{contact.email}</a>
+        <div class="panel-foot">
+          <a href={`mailto:${contact.email}`} class="mail" data-cta="nav-panel">{contact.email}</a>
+          <a href={localize(path, other)} hreflang={other} lang={other} class="lang-pill" aria-label={other === 'nl' ? 'Nederlands' : 'English'}>{other.toUpperCase()}</a>
+        </div>
       </div>
     </div>
   </nav>
@@ -246,7 +248,7 @@ const t = {
   .card:hover .cd, .card[aria-current='page'] .cd { color: rgb(250 247 245 / 0.8); }
   .ct { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 14px; line-height: 1.2; letter-spacing: -0.02em; }
   .cd { display: block; margin-top: 3px; font-size: 12px; line-height: 1.2; color: rgb(34 28 24 / 0.62); }
-  .mail { display: none; }
+  .mail, .lang-pill { display: none; }
 
   @media (max-width: 809.98px) {
     .nav-root { top: 16px; }
@@ -266,7 +268,9 @@ const t = {
     .ln { display: inline-block; }
     .grid-cards { gap: 4px; }
     .cd { display: none; }
-    .mail { display: block; padding: 14px 12px 6px; font-size: 14px; color: var(--color-ink-2); }
+    .panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px 6px; }
+    .mail { display: block; font-size: 14px; color: var(--color-ink-2); }
+    .lang-pill { display: inline-grid; place-items: center; min-width: 44px; height: 32px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(34 28 24 / 0.2); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--color-ink); }
   }
 </style>
 
@@ -294,7 +298,7 @@ const t = {
     tl?.kill();
     const lines = phone.matches ? [...panel.querySelectorAll('.ln')] : [];
     const cards = [...panel.querySelectorAll('.label, .grid-cards li')];
-    const mail = [...panel.querySelectorAll('.mail')];
+    const mail = [...panel.querySelectorAll('.mail, .lang-pill')];
     if (open) panel.inert = false;
 
     if (still.matches) {

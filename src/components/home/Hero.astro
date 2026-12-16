@@ -24,11 +24,11 @@ const slides = [
 ];
 
 const t = {
-  h1: { en: 'Event photo and video for trade fairs and conferences.', nl: 'Eventfoto en -video voor beurzen en congressen.' },
+  h1: { en: 'Every stage. Every handshake.', nl: 'Elk podium. Elke handdruk.' },
   tag: { en: 'Based in Amsterdam, working across Europe', nl: 'Gevestigd in Amsterdam, actief in heel Europa' },
   sub: {
-    en: 'Just photo, just video, or a full production. One crew for all of it.',
-    nl: 'Alleen foto, alleen video, of een complete productie. Eén crew voor alles.',
+    en: 'Event photo and video for trade fairs and conferences. Just photo, just video, or one crew for both.',
+    nl: 'Eventfoto en -video voor beurzen en congressen. Alleen foto, alleen video, of één crew voor allebei.',
   },
   work: { en: 'See projects', nl: 'Bekijk projecten' },
 };
@@ -46,10 +46,10 @@ const t = {
 
   <div class="wrap pb-10 md:pb-14">
     <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
-    <h1 class="max-w-[16ch] text-display" data-split>{t.h1[lang]}</h1>
+    <h1 class="hero-title max-w-[14ch]" data-split>{t.h1[lang]}</h1>
 
     <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-      <p class="max-w-[42ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
+      <p class="max-w-[40ch] text-lead !leading-[1.35] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
       <div class="flex flex-wrap gap-2" data-hero-intro>
         <a href={contact.bookingUrl} class="btn btn-light" data-cta="hero" target="_blank" rel="noopener">
           {cta.book[lang]} <span class="arrow" aria-hidden="true">→</span>
@@ -61,6 +61,8 @@ const t = {
 </section>
 
 <style>
+  /* Smaller than the display size: a short line that sits in the photo, not over it. */
+  .hero-title { font-family: var(--font-heading); font-weight: 600; font-size: clamp(2.75rem, 1.4rem + 4.6vw, 6.25rem); line-height: 0.98; letter-spacing: -0.035em; }
   .slide { position: absolute; inset: 0; will-change: opacity, transform; }
   .shade {
     background:

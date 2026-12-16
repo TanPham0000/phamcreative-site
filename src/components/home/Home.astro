@@ -8,7 +8,7 @@ import WorkPanel from '../WorkPanel.astro';
 import Faq from '../Faq.astro';
 import CloseCta from '../CloseCta.astro';
 import { getProjects } from '../../lib/projects';
-import { process, faq, contact, cta } from '../../data/site';
+import { process, faq } from '../../data/site';
 import { servicePages } from '../../data/services';
 import { serviceNames } from '../../data/service-names';
 import { team } from '../../data/team';
@@ -28,6 +28,7 @@ const projects = await getProjects();
 const featured = projects.filter((p) => p.featured && p.slug !== 'horizon-2026').slice(0, 4);
 const processImgs = [p1, p2, p3, p4, p5];
 const crew = team.filter((m) => m.crew);
+const partners = team.filter((m) => !m.crew);
 // Travel has its own page but stays off the home bands, which are about events.
 const rows = servicePages.filter((s) => !['travel', 'image-bank'].includes(s.slug)).map((s) => ({ s, img: serviceImage(s, projects), line: s.intro[lang].split('. ')[0] + '.' }));
 
@@ -41,6 +42,8 @@ const t = {
   crew: { en: 'The crew', nl: 'De crew' },
   crewText: { en: 'Photographers, filmmakers and editors based in and around Amsterdam.', nl: 'Fotografen, filmmakers en editors uit Amsterdam en omgeving.' },
   about: { en: 'Meet the crew', nl: 'Maak kennis met de crew' },
+  partners: { en: 'Partners', nl: 'Partners' },
+  partnersLine: { en: 'The studios we team up with.', nl: "De studio's waarmee we samenwerken." },
   faq: { en: 'Questions', nl: 'Vragen' },
 };
 ---
@@ -65,7 +68,7 @@ const t = {
     <h2 id="services-h" class="text-h1" data-split>{t.services[lang]}</h2>
   </div>
   <ul class="tiles">
-    {rows.map(({ s, img, line }, i) => (
+    {rows.map(({ s, img, line }) => (
       <li>
         <a href={localize(s.path, lang)} class="band grain group" data-cursor="view">
           <div class="band-media" aria-hidden="true">
@@ -116,17 +119,40 @@ const t = {
     <h2 id="crew-h" class="text-h1" data-split>{t.crew[lang]}</h2>
     <p data-reveal>{t.crewText[lang]}</p>
   </div>
-  <ul class="mt-8 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-6">
-    {crew.slice(0, 6).map((m) => (
+  <ul class="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+    {crew.map((m) => (
       <li data-reveal>
         <div class="overflow-hidden" data-photo>
-          <Image src={m.photo} alt={m.name} widths={[200, 320, 440]} sizes="(min-width:640px) 16vw, 33vw" class="aspect-[4/5] w-full object-cover" />
+          <Image src={m.photo} alt={m.name} widths={[240, 400, 560]} sizes="(min-width:1024px) 19vw, (min-width:640px) 33vw, 50vw"
+            class="aspect-[4/5] w-full object-cover" data-parallax="4" />
         </div>
-        <p class="mt-2 text-sm font-semibold leading-tight">{m.name}</p>
+        <p class="mt-3 font-heading font-semibold leading-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.role[lang]}</p>
       </li>
     ))}
   </ul>
-  <a href={`${localize('/about', lang)}#crew`} class="btn btn-ghost mt-10">{t.about[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+  <!-- Partners sit in the last two columns of the crew grid, heading on the left. -->
+  <div class="mt-20 grid gap-x-3 gap-y-8 lg:grid-cols-5">
+  <div class="lg:col-span-3">
+    <h3 class="text-h2" data-split>{t.partners[lang]}</h3>
+    <p class="mt-4 max-w-[34ch] text-ink-2">{t.partnersLine[lang]}</p>
+  </div>
+  <ul class="grid grid-cols-2 gap-x-3 gap-y-8 sm:max-w-[66%] lg:col-span-2 lg:max-w-none">
+    {partners.map((m) => (
+      <li data-reveal>
+        <div class="overflow-hidden" data-photo>
+          <Image src={m.photo} alt={m.name} widths={[240, 400, 560]} sizes="(min-width:1024px) 19vw, (min-width:640px) 33vw, 50vw"
+            class="aspect-[4/5] w-full object-cover" data-parallax="4" />
+        </div>
+        <p class="mt-3 font-heading font-semibold leading-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.url ? <a href={m.url} target="_blank" rel="noopener" class="link">{m.company}</a> : m.company}, {m.role[lang].toLowerCase()}</p>
+        {m.logo && (m.url
+          ? <a href={m.url} target="_blank" rel="noopener" class="partner-logo mt-3 inline-block" aria-label={`${m.company} website`}><Image src={m.logo} alt={m.company ?? ''} height={40} class="h-6 w-auto max-w-[7rem] object-contain brightness-0" /></a>
+          : <Image src={m.logo} alt={m.company ?? ''} height={40} class="mt-3 h-6 w-auto max-w-[7rem] object-contain brightness-0" />)}
+      </li>
+    ))}
+  </ul>
+  </div>
 </section>
 
 <Faq items={faq} lang={lang} />
@@ -159,7 +185,7 @@ const t = {
   .step { width: clamp(18rem, 34vw, 34rem); display: grid; gap: 1.25rem; }
   .step-media { position: relative; height: clamp(11rem, 36svh, 22rem); overflow: hidden; }
   .step-body { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; }
-  .step-n { font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 3vw, 5.5rem); line-height: 0.85; letter-spacing: -0.06em; color: var(--color-ink); }
+  .step-n { font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 3vw, 5.5rem); line-height: 0.9; letter-spacing: -0.045em; color: var(--color-ink); }
   @media (max-width: 767px) {
     .track { width: auto; flex-direction: column; }
     .step { width: 100%; }

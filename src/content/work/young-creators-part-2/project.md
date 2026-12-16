@@ -8,7 +8,7 @@ order: 8
 featured: false
 draft: false
 partner: Kinesis Films
-partnerUrl: https://kinesisfilms.nl
+partnerUrl: http://kinesisfilms.nl
 partnerRole: Video
 ---
 
