@@ -33,6 +33,12 @@ const t = {
   back: { en: 'Back', nl: 'Terug' },
   send: { en: 'Send brief', nl: 'Verstuur briefing' },
   pick: { en: 'Pick at least one.', nl: 'Kies er minstens één.' },
+  missing: { en: 'Fill in the fields marked in red.', nl: 'Vul de rood gemarkeerde velden in.' },
+  badEmail: { en: 'That email address looks incomplete.', nl: 'Dat e-mailadres lijkt niet compleet.' },
+  keys: {
+    en: { need: 'Service', event: 'Event', when: 'When', where: 'Where', days: 'Days', name: 'Name', company: 'Company', email: 'Email', note: 'Note', page: 'Sent from' },
+    nl: { need: 'Dienst', event: 'Event', when: 'Wanneer', where: 'Waar', days: 'Dagen', name: 'Naam', company: 'Bedrijf', email: 'E-mail', note: 'Opmerking', page: 'Verstuurd vanaf' },
+  },
   doneH: { en: 'Thank you.', nl: 'Dank je.' },
   doneP: { en: 'Your brief is in. We reply by email with questions or a quote.', nl: 'Je briefing is binnen. We reageren per mail met vragen of een offerte.' },
   doneMail: { en: 'Your mail app opened with the brief filled in. Press send there and it reaches us.', nl: 'Je mailprogramma is geopend met de briefing ingevuld. Druk daar op verzenden en hij komt bij ons binnen.' },
@@ -61,7 +67,7 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
     </div>
 
     <div class="lg:col-span-6 lg:col-start-7">
-      <form class="brief" data-brief data-endpoint={contact.formEndpoint} data-to={contact.email} data-subject={subject} novalidate>
+      <form class="brief" data-brief data-keys={JSON.stringify(t.keys[lang])} data-endpoint={contact.formEndpoint} data-to={contact.email} data-subject={subject} novalidate>
         <div class="progress" aria-hidden="true"><span data-bar></span></div>
         <p class="mt-4 text-sm text-ink-3" aria-live="polite"><span data-step-label>{t.step[lang]} 1 {t.of[lang]} 3</span></p>
 
@@ -107,6 +113,7 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
         </div>
         <p class="err mt-6" data-fail role="alert" hidden>{t.error[lang]} <a class="link" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
 
+        <p class="err mt-6 text-sm" data-err2 role="alert" hidden data-missing={t.missing[lang]} data-bad-email={t.badEmail[lang]}></p>
         <div class="nav mt-10 flex items-center justify-between gap-4" data-nav-row>
           <button type="button" class="btn btn-ghost" data-back hidden>{t.back[lang]}</button>
           <span></span>
@@ -159,6 +166,13 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
     const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const err2 = form.querySelector<HTMLElement>('[data-err2]')!;
+    // A field stops being red as soon as you type in it.
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.getAttribute('aria-invalid') === 'true') el.setAttribute('aria-invalid', 'false');
+      if (!form.querySelector('[aria-invalid="true"]')) err2.hidden = true;
+    });
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0;
 
@@ -169,15 +183,22 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
         return ok;
       }
       let ok = true;
+      let emailOnly = true;
       steps[n].querySelectorAll<HTMLInputElement>('input[required]').forEach((el) => {
-        const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+        const empty = !el.value.trim();
+        const bad = empty || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
         el.setAttribute('aria-invalid', String(bad));
+        if (bad && (empty || el.type !== 'email')) emailOnly = false;
         if (bad && ok) { el.focus(); ok = false; }
       });
+      // Say what is wrong in words, not only with a red border.
+      err2.hidden = ok;
+      if (!ok) err2.textContent = (emailOnly ? err2.dataset.badEmail : err2.dataset.missing) ?? '';
       return ok;
     };
 
     const show = (to: number, dir: 1 | -1) => {
+      err2.hidden = true;
       const from = steps[i];
       const target = steps[to];
       const swap = () => {
@@ -240,7 +261,8 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
         }
         return;
       }
-      const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+      const keys: Record<string, string> = JSON.parse(form.dataset.keys ?? '{}');
+      const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${keys[k] ?? k}: ${v}`).join('\n');
       location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(form.dataset.subject ?? '')}&body=${encodeURIComponent(body)}`;
       finish(doneText.dataset.mail!);
     });
