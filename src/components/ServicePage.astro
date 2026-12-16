@@ -232,7 +232,7 @@ const t = {
       </div>
     )}
     <div class="plan-text">
-      <p class="tag-mono text-red">[ {s.slug === 'travel' ? t.planTagTrip[lang] : t.planTag[lang]} ]</p>
+      <p class="tag-mono text-red-deep">[ {s.slug === 'travel' ? t.planTagTrip[lang] : t.planTag[lang]} ]</p>
       <h2 id="plan-h" class="mt-4 text-h1" data-split>{(s.plan?.h ?? t.planH)[lang]}</h2>
       <p class="mt-6 max-w-[46ch] text-lead text-ink-2" data-reveal>{(s.plan?.p ?? t.planP)[lang]}</p>
     </div>
@@ -260,7 +260,7 @@ const t = {
   <section class="wrap py-[var(--section)]" aria-labelledby="for-h">
     <div class="aud">
       <div class="aud-text">
-        <p id="for-h" class="tag-mono text-red">[ {t.forH[lang]} ]</p>
+        <p id="for-h" class="tag-mono text-red-deep">[ {t.forH[lang]} ]</p>
         <p class="mt-5 text-h1" data-split>{s.audience[lang].split('. ')[0]}.</p>
         {s.audience[lang].split('. ').length > 1 && (
           <p class="mt-6 max-w-[42ch] text-lead text-ink-2" data-reveal>{s.audience[lang].split('. ').slice(1).join('. ')}</p>
