@@ -727,8 +727,8 @@ export const servicePages: ServicePage[] = [
     seo: {
       title: { en: 'Travel photo and video for travel agencies | PHAM. Creative', nl: 'Reisfotografie en -video voor reisorganisaties | PHAM. Creative' },
       description: {
-        en: 'Destination photos, trip films and reels for travel agencies and tour operators. Shot on location, or licensed from our own travel archive.',
-        nl: 'Bestemmingsfoto’s, reisfilms en reels voor reisbureaus en touroperators. Op locatie gemaakt, of in licentie uit ons eigen reisarchief.',
+        en: 'Destination photos, trip films and reels for travel agencies and tour operators. Shot on the trip itself, yours to keep for your own image bank.',
+        nl: 'Bestemmingsfoto’s, reisfilms en reels voor reisbureaus en touroperators. Gemaakt op de reis zelf, voor je eigen beeldbank.',
       },
     },
     title: { en: 'Places people want to book.', nl: 'Plekken die mensen willen boeken.' },
@@ -747,8 +747,8 @@ export const servicePages: ServicePage[] = [
         p: { en: 'We travel with your guests and film what they live through. Real moments, and we ask before anyone ends up in your marketing.', nl: 'We reizen mee met je gasten en filmen wat zij beleven. Echte momenten, en we vragen toestemming voordat iemand in je marketing komt.' },
       },
       {
-        h: { en: 'Photos from our archive', nl: 'Foto’s uit ons archief' },
-        p: { en: 'No time to send anyone? Ask us for a selection from our travel archive.', nl: 'Geen tijd om iemand te sturen? Vraag ons om een selectie uit ons reisarchief.' },
+        h: { en: 'Your own image bank', nl: 'Je eigen beeldbank' },
+        p: { en: 'Everything we shoot on the trip is yours to keep. Use it on your site, in brochures and on socials for seasons to come.', nl: 'Alles wat we op de reis maken is van jou. Gebruik het op je site, in brochures en op socials, seizoenen lang.' },
       },
       {
         h: { en: 'One trip, every channel', nl: 'Eén reis, elk kanaal' },
@@ -784,8 +784,8 @@ export const servicePages: ServicePage[] = [
       },
     ],
     packagesNote: {
-      en: 'Need photos fast? Licence them from our travel archive.',
-      nl: 'Snel foto’s nodig? Neem ze in licentie uit ons reisarchief.',
+      en: 'Every package comes with full usage rights. The photos go into your own image bank.',
+      nl: 'Elk pakket met volledige gebruiksrechten. De foto’s gaan in je eigen beeldbank.',
     },
     plan: {
       h: { en: 'Planned before we fly', nl: 'Gepland voordat we vliegen' },
@@ -806,8 +806,8 @@ export const servicePages: ServicePage[] = [
         a: { en: 'Wherever your trips go. Travel and stay are in the quote.', nl: 'Overal waar je reizen naartoe gaan. Reis en verblijf zitten in de offerte.' },
       },
       {
-        q: { en: 'Can we use photos you already have?', nl: 'Kunnen we foto’s gebruiken die jullie al hebben?' },
-        a: { en: 'Yes. Tell us the destination and we send a selection to licence.', nl: 'Ja. Noem de bestemming en we sturen een selectie om in licentie te nemen.' },
+        q: { en: 'Can we keep using the photos later?', nl: 'Kunnen we de foto’s later blijven gebruiken?' },
+        a: { en: 'Yes. They go into your own image bank, for every channel and every season.', nl: 'Ja. Ze gaan in je eigen beeldbank, voor elk kanaal en elk seizoen.' },
       },
       {
         q: { en: 'Can you join a group trip?', nl: 'Kunnen jullie meereizen met een groep?' },
