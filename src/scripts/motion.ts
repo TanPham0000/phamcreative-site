@@ -1,7 +1,7 @@
 // All page motion, on GSAP + ScrollTrigger + SplitText, with Lenis for
 // smooth scrolling. One easing curve everywhere (expo.out, which matches
 // --ease-out-expo in CSS). Everything is opt-in through data attributes:
-//   data-split             headline: lines rise out of a mask and pull focus
+//   data-split             headline: lines fade up and sharpen into focus
 //   data-reveal            fade and rise when it enters the viewport
 //   data-hero-media        hero photo: settle on load, parallax on scroll
 //   data-hero-intro        hero text and buttons: staggered rise on load
@@ -17,15 +17,16 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { M } from './motion-config';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
-const ease = 'expo.out';
+const ease = M.ease;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Smooth scroll. Lenis drives native scroll, so sticky and ScrollTrigger work. */
 let lenis: Lenis | null = null;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+  lenis = new Lenis({ lerp: M.lerp, wheelMultiplier: 1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -50,7 +51,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   const introPlaying = () => document.documentElement.classList.contains('intro-on');
   const afterIntro = (fn: () => void) => (introPlaying() ? addEventListener('pham:intro-done', fn, { once: true }) : fn());
   if (heroMedia) {
-    const settle = gsap.fromTo(heroMedia, { scale: 1.14 }, { scale: 1, duration: 2.6, ease, paused: introOn });
+    const settle = gsap.fromTo(heroMedia, { scale: M.heroScale }, { scale: 1, duration: M.heroDur, ease, paused: introOn });
     afterIntro(() => settle.play());
     // Parallax on the frame, not the photo, so a carousel can animate its photos.
     gsap.to(heroMedia, {
@@ -61,23 +62,24 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   const rise = gsap.from('[data-hero-intro]', { y: introOn ? 20 : 32, autoAlpha: 0, duration: introOn ? 1.6 : 1.3, ease: introOn ? 'power3.out' : ease, stagger: 0.1, delay: introOn ? 0.45 : 0.55, paused: introOn });
   afterIntro(() => rise.play());
 
-  // Headlines pull focus: lines rise out of a mask while sharpening.
+  // Headlines pull focus: lines fade up while sharpening.
   document.fonts.ready.then(() => {
     gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
-      const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', aria: 'hidden' });
+      // No mask: a mask has hard edges that cut the letters (and the blur)
+      // until the line lands. Lines fade up and sharpen instead.
+      const split = SplitText.create(el, { type: 'lines', linesClass: 'split-line', aria: 'hidden' });
       const inHero = el.closest('[data-hero]');
       gsap.set(el, { visibility: 'visible' });
       const tw = gsap.from(split.lines, {
-        // Start a full mask height down (mask = line + its padding), so no
-        // ascender or accent peeks out of the bottom before the line rises.
-        y: (_: number, line: HTMLElement) => (line.parentElement?.offsetHeight ?? line.offsetHeight) + line.offsetHeight * 0.15,
-        filter: 'blur(12px)',
-        duration: inHero && introOn ? 1.6 : 1.3,
+        yPercent: M.headRise,
+        autoAlpha: 0,
+        filter: `blur(${M.headBlur}px)`,
+        duration: inHero && introOn ? 1.6 : M.headDur,
         ease: inHero && introOn ? 'power3.out' : ease,
-        stagger: inHero && introOn ? 0.12 : 0.09,
+        stagger: inHero && introOn ? 0.12 : M.headStagger,
         delay: inHero ? (introOn ? 0.1 : 0.25) : 0,
         scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
-        onComplete: () => gsap.set(split.lines, { clearProps: 'filter' }),
+        onComplete: () => split.revert(), // back to the plain heading: clean text, reflows on resize
         paused: !!inHero && introPlaying(),
       });
       if (inHero && tw.paused()) afterIntro(() => tw.play());
@@ -85,11 +87,11 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   });
 
   // Reveals, batched so items in one row stagger together.
-  gsap.set('[data-reveal]', { autoAlpha: 0, y: 32 });
+  gsap.set('[data-reveal]', { autoAlpha: 0, y: M.revealY });
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 92%',
     once: true,
-    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 1.2, ease, stagger: 0.07, overwrite: true }),
+    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: M.revealDur, ease, stagger: M.revealStagger, overwrite: true }),
   });
 
   // Work stack: the next card slides over, the one below eases back and dims,
