@@ -83,14 +83,14 @@ const jsonLd = {
           setTimeout(function () { document.documentElement.classList.remove('wipe-in'); }, 3000);
         }
         sessionStorage.removeItem('pham-wipe');
-        // Opening card (src/components/Intro.astro): '' = off for visitors, or 'a', 'b', 'c'.
+        // Opening card (src/components/Intro.astro): '' = off, or 'a', 'b', 'c'.
+        // Plays on every full page load (refresh, new visit); links inside the site use the wipe instead.
         var INTRO_DEFAULT = 'b';
         var ask = new URLSearchParams(location.search).get('intro');
-        var v = /^[abc]$/.test(ask || '') ? ask : (INTRO_DEFAULT && !sessionStorage.getItem('pham-intro') ? INTRO_DEFAULT : '');
+        var v = /^[abc]$/.test(ask || '') ? ask : INTRO_DEFAULT;
         if (v && !document.documentElement.classList.contains('wipe-in') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('intro-on');
           document.documentElement.dataset.intro = v;
-          sessionStorage.setItem('pham-intro', '1');
           // Safety net: never leave the page covered if scripts fail to load.
           setTimeout(function () {
             if (!document.documentElement.classList.contains('intro-on')) return;

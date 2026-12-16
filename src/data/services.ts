@@ -748,7 +748,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         h: { en: 'Photos from our archive', nl: 'Foto’s uit ons archief' },
-        p: { en: 'No time to send anyone? Pick from our travel archive. What you may use, where and for how long is set out in your quote.', nl: 'Geen tijd om iemand te sturen? Kies uit ons reisarchief. Wat je mag gebruiken, waar en hoe lang staat in je offerte.' },
+        p: { en: 'No time to send anyone? Ask us for a selection from our travel archive.', nl: 'Geen tijd om iemand te sturen? Vraag ons om een selectie uit ons reisarchief.' },
       },
       {
         h: { en: 'One trip, every channel', nl: 'Eén reis, elk kanaal' },
@@ -756,8 +756,8 @@ export const servicePages: ServicePage[] = [
       },
     ],
     audience: {
-      en: 'Travel agencies and tour operators who sell with images. Crew and travel are planned per trip.',
-      nl: 'Reisbureaus en touroperators die verkopen met beeld. Crew en reis plannen we per reis.',
+      en: 'Travel agencies and tour operators who sell with images. We fly out from Amsterdam.',
+      nl: 'Reisbureaus en touroperators die verkopen met beeld. We vliegen vanuit Amsterdam.',
     },
     packages: [
       {
