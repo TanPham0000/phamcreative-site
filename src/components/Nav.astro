@@ -41,6 +41,7 @@ const t = {
       <span class="spacer" data-close></span>
 
       <div class="items">
+        <span class="hl" data-hl aria-hidden="true"></span>
         <a href={localize('/services', lang)} class="item" aria-expanded="false" aria-controls="nav-panel" data-services
           aria-current={isActive('/services') ? 'page' : undefined}>
           {t.services[lang]}
@@ -102,9 +103,12 @@ const t = {
     left: 50%;
     z-index: 50;
     translate: -50% 0;
-    animation: nav-in 0.8s var(--ease-soft) both;
   }
-  @keyframes nav-in { from { opacity: 0; } }
+  /* GSAP brings the bar in (script below). Hidden until then, with a CSS
+     fallback after 2.5s in case scripts never run. */
+  :global(html.js) .nav-root { opacity: 0; animation: nav-safety 0.4s 2.5s forwards; }
+  @keyframes nav-safety { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .nav-root { opacity: 1; animation: none; } }
 
   .pill {
     position: relative;
@@ -176,7 +180,10 @@ const t = {
   }
   .logo:hover { color: var(--color-red-deep); }
   .spacer { flex: 1 0 0; }
-  .items { display: flex; }
+  .items { position: relative; display: flex; }
+  /* Soft highlight that glides to the hovered link. */
+  .hl { position: absolute; left: 0; top: 50%; width: 0; height: 30px; margin-top: -15px; border-radius: 999px; background: rgb(34 28 24 / 0.06); opacity: 0; pointer-events: none; }
+  .item { position: relative; }
   .item {
     display: flex;
     align-items: center;
@@ -364,4 +371,53 @@ const t = {
   pill.addEventListener('focusout', (e) => {
     if (isOpen() && !pill.contains(e.relatedTarget as Node)) setOpen(false);
   });
+
+  const root = document.querySelector<HTMLElement>('[data-nav]')!;
+  if (!still.matches) {
+    // Entrance: the pill drops in and settles, then logo, links and button
+    // follow one by one. Waits for the opening card when that plays.
+    const parts = pill.querySelectorAll('.logo, .items .item, .book, .burger');
+    const enter = () => {
+      gsap.timeline()
+        .fromTo(root, { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' })
+        .fromTo(pill, { scale: 0.94 }, { scale: 1, duration: 1.1, ease: 'expo.out', clearProps: 'scale' }, 0)
+        .fromTo(parts, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05, clearProps: 'opacity,transform' }, 0.2);
+    };
+    root.style.animation = 'none';
+    if (document.documentElement.classList.contains('intro-on')) addEventListener('pham:intro-done', enter, { once: true });
+    else enter();
+
+    // Hover: one highlight glides between the links instead of each link
+    // lighting up on its own.
+    const hl = pill.querySelector<HTMLElement>('[data-hl]')!;
+    const items = pill.querySelector<HTMLElement>('.items')!;
+    items.querySelectorAll<HTMLElement>('.item').forEach((item) => {
+      item.addEventListener('mouseenter', () => {
+        if (!fine.matches) return;
+        const shown = Number(gsap.getProperty(hl, 'opacity')) > 0.05;
+        gsap.to(hl, { x: item.offsetLeft, width: item.offsetWidth, opacity: 1, duration: shown ? 0.45 : 0, ease: 'expo.out', overwrite: true });
+        if (!shown) gsap.fromTo(hl, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+      });
+    });
+    items.addEventListener('mouseleave', () => gsap.to(hl, { opacity: 0, duration: 0.3, ease: 'power2.out' }));
+
+    // Scroll: the bar slides away while you read down the page and comes
+    // back the moment you scroll up. Never while the menu is open.
+    let last = scrollY;
+    let hidden = false;
+    const show = (on: boolean) => {
+      if (on === !hidden) return;
+      hidden = !on;
+      gsap.to(root, { y: on ? 0 : -110, duration: on ? 0.7 : 0.5, ease: on ? 'expo.out' : 'power2.in', overwrite: 'auto' });
+    };
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      const d = y - last;
+      if (Math.abs(d) < 6) return;
+      last = y;
+      if (isOpen() || y < 160) show(true);
+      else show(d < 0);
+    }, { passive: true });
+    root.addEventListener('focusin', () => show(true));
+  }
 </script>
