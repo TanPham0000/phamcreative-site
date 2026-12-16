@@ -1,7 +1,7 @@
 // All page motion, on GSAP + ScrollTrigger + SplitText, with Lenis for
 // smooth scrolling. One easing curve everywhere (expo.out, which matches
 // --ease-out-expo in CSS). Everything is opt-in through data attributes:
-//   data-split             headline: lines fade up and sharpen into focus
+//   data-split             headline: fades up as one block
 //   data-reveal            fade and rise when it enters the viewport
 //   data-hero-media        hero photo: settle on load, parallax on scroll
 //   data-hero-intro        hero text and buttons: staggered rise on load
@@ -62,28 +62,21 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   const rise = gsap.from('[data-hero-intro]', { y: introOn ? 20 : 32, autoAlpha: 0, duration: introOn ? 1.6 : 1.3, ease: introOn ? 'power3.out' : ease, stagger: 0.1, delay: introOn ? 0.45 : 0.55, paused: introOn });
   afterIntro(() => rise.play());
 
-  // Headlines pull focus: lines fade up while sharpening.
-  document.fonts.ready.then(() => {
-    gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
-      // No mask: a mask has hard edges that cut the letters (and the blur)
-      // until the line lands. Lines fade up and sharpen instead.
-      const split = SplitText.create(el, { type: 'lines', linesClass: 'split-line', aria: 'hidden' });
-      const inHero = el.closest('[data-hero]');
-      gsap.set(el, { visibility: 'visible' });
-      const tw = gsap.from(split.lines, {
-        yPercent: M.headRise,
-        autoAlpha: 0,
-        filter: `blur(${M.headBlur}px)`,
-        duration: inHero && introOn ? 1.6 : M.headDur,
-        ease: inHero && introOn ? 'power3.out' : ease,
-        stagger: inHero && introOn ? 0.12 : M.headStagger,
-        delay: inHero ? (introOn ? 0.1 : 0.25) : 0,
-        scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
-        onComplete: () => split.revert(), // back to the plain heading: clean text, reflows on resize
-        paused: !!inHero && introPlaying(),
-      });
-      if (inHero && tw.paused()) afterIntro(() => tw.play());
+  // Headlines: the whole heading fades up as one block. No splitting into
+  // lines, so nothing is clipped, nothing reflows when it lands.
+  gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
+    const inHero = el.closest('[data-hero]');
+    gsap.set(el, { visibility: 'visible' });
+    const tw = gsap.from(el, {
+      y: M.headRise,
+      autoAlpha: 0,
+      duration: inHero && introOn ? 1.6 : M.headDur,
+      ease: inHero && introOn ? 'power3.out' : ease,
+      delay: inHero ? (introOn ? 0.1 : 0.25) : 0,
+      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
+      paused: !!inHero && introPlaying(),
     });
+    if (inHero && tw.paused()) afterIntro(() => tw.play());
   });
 
   // Reveals, batched so items in one row stagger together.

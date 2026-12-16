@@ -44,14 +44,14 @@ const t = {
     </div>
     <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="wrap pb-[clamp(3rem,8vw,6rem)]">
-      <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {h.tag[lang]} ]</p>
+      <p class="tag-mono mb-6 text-paper/90" data-hero-intro><span aria-hidden="true">[ </span>{h.tag[lang]}<span aria-hidden="true"> ]</span></p>
       <h1 class="text-display max-w-[14ch]" data-split>{h.h1[lang]}</h1>
       <p class="mt-6 max-w-[38ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{h.sub[lang]}</p>
     </div>
   </section>
 ) : (
   <section class="wrap pt-[clamp(8rem,18vw,13rem)] pb-[var(--section)]">
-    <p class="tag-mono mb-6 text-ink-2">[ {h.tag[lang]} ]</p>
+    <p class="tag-mono mb-6 text-ink-2"><span aria-hidden="true">[ </span>{h.tag[lang]}<span aria-hidden="true"> ]</span></p>
     <h1 class="text-display max-w-[14ch]" data-split>{h.h1[lang]}</h1>
     <p class="mt-6 max-w-[38ch] text-lead text-ink-2" data-reveal>{h.sub[lang]}</p>
   </section>

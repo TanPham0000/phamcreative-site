@@ -35,12 +35,24 @@ const t = {
   tag: { en: 'PHAM. Creative, since 2020', nl: 'PHAM. Creative, sinds 2020' },
   heroAlt: { en: 'The PHAM. crew on the TEDxAmsterdam stage', nl: 'De PHAM. crew op het podium van TEDxAmsterdam' },
   intro: {
-    en: 'A photo and video studio in Amsterdam. We cover trade fairs, conferences and corporate events across Europe, with content ready the same day.',
-    nl: 'Een foto- en videostudio in Amsterdam. We leggen beurzen, congressen en bedrijfsevents vast in heel Europa, met content dezelfde dag klaar.',
+    en: 'We’re PHAM. Creative, a photo and video production studio in Amsterdam, working across Europe.',
+    nl: 'Wij zijn PHAM. Creative, een foto- en videoproductiestudio in Amsterdam, actief in heel Europa.',
   },
   manifesto: {
-    en: 'An event happens once. Everyone who missed it sees it through what we shot.',
-    nl: 'Een event gebeurt één keer. Iedereen die er niet was, ziet het door wat wij vastleggen.',
+    en: 'An event happens once. Its story doesn’t have to.',
+    nl: 'Een event gebeurt één keer. Het verhaal hoeft niet te stoppen.',
+  },
+  story: {
+    en: [
+      'We work with event organisers, exhibitors and brands to capture the moments, people and ideas that make an event worth remembering.',
+      'From a single photographer to a full production crew, we bring the right people together to make it happen.',
+      'Good people, thoughtful planning and a healthy obsession with getting the details right.',
+    ],
+    nl: [
+      'We werken met eventorganisatoren, exposanten en merken om de momenten, mensen en ideeën vast te leggen die een event de moeite waard maken om te onthouden.',
+      'Van één fotograaf tot een volledige productiecrew: we brengen de juiste mensen samen om het voor elkaar te krijgen.',
+      'Goede mensen, doordachte planning en een gezonde obsessie voor de details.',
+    ],
   },
   crewH: { en: 'The crew', nl: 'De crew' },
   crewP: { en: 'Photographers, filmmakers and editors who know trade fair halls and conference stages.', nl: 'Fotografen, filmmakers en editors die beurshallen en congrespodia kennen.' },
@@ -73,7 +85,7 @@ const snaps = [
   </div>
   <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="wrap pb-10 md:pb-14">
-    <p class="tag-mono mb-4 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <p class="tag-mono mb-4 text-paper/90" data-hero-intro><span aria-hidden="true">[ </span>{t.tag[lang]}<span aria-hidden="true"> ]</span></p>
     <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
       <h1 class="about-title" data-split>{t.h1[lang]}</h1>
       <p class="max-w-[40ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{t.intro[lang]}</p>
@@ -92,6 +104,14 @@ const snaps = [
   </div>
 </section>
 
+
+<section class="wrap py-[var(--section)]" aria-label={t.h1[lang]}>
+  <div class="grid gap-8 md:grid-cols-12">
+    {t.story[lang].map((x, i) => (
+      <p class:list={['md:col-span-7 md:col-start-6', i === 0 ? 'text-h2 font-heading font-semibold leading-tight' : 'text-lead text-ink-2']} data-reveal>{x}</p>
+    ))}
+  </div>
+</section>
 
 <section id="crew" class="wrap pb-[var(--section)] scroll-mt-24" aria-labelledby="crew-h">
   <div class="sec-head">

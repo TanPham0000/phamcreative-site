@@ -45,11 +45,11 @@ const t = {
   <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
 
   <div class="wrap pb-10 md:pb-14">
-    <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <p class="tag-mono mb-6 text-paper/90" data-hero-intro><span aria-hidden="true">[ </span>{t.tag[lang]}<span aria-hidden="true"> ]</span></p>
     <h1 class="hero-title max-w-[18ch]" lang="en" data-split>{t.h1[lang]}</h1>
 
-    <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-      <p class="max-w-[40ch] text-lead !leading-[1.35] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
+    <p class="mt-5 max-w-[40ch] text-lead !leading-[1.35] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
+    <div class="mt-8">
       <div class="flex flex-wrap gap-2" data-hero-intro>
         <a href={contact.bookingUrl} class="btn btn-light" data-cta="hero" target="_blank" rel="noopener">
           {cta.book[lang]} <span class="arrow" aria-hidden="true">→</span>

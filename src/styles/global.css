@@ -371,18 +371,6 @@ html[data-cursor-fx='off'] .cursor, html[data-cursor-fx='off'] .cursor-frame { d
 /* Headlines wait for SplitText so they never flash before rising. */
 html.js [data-split] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { html.js [data-split] { visibility: visible; } }
-/* Room for descenders and accents: masks clip, and headline line-height is under 1.
-   Padding grows the clip box; negative margins give the space back so the lines
-   keep their line-height. Sibling margins collapse (only the most negative one
-   counts), so the whole pull-up sits on margin-top between lines, and the first
-   and last mask only give back their own padding. Inline padding keeps side
-   bearings (W, j, italics) inside the clip without changing the line width. */
-.split-line-mask {
-  padding: 0.2em 0.08em 0.24em;
-  margin: -0.44em -0.08em 0;
-}
-.split-line-mask:first-child { margin-top: -0.2em; }
-.split-line-mask:last-child { margin-bottom: -0.24em; }
 
 /* Section head: heading, then a short line, then an optional button, stacked. */
 .sec-head { display: grid; justify-items: start; gap: 0; }

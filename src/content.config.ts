@@ -7,6 +7,7 @@ const copy = z.object({
   description: z.string(),
   challenge: z.string(),
   approach: z.string(),
+  delivery: z.string().default(''),
   results: z.string(),
 });
 

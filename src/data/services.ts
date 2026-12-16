@@ -325,10 +325,17 @@ export const servicePages: ServicePage[] = [
         },
       },
       {
-        h: { en: 'Stand, demos and people', nl: 'Stand, demo’s en mensen' },
+        h: { en: 'A crew for your stand', nl: 'Een crew voor je stand' },
         p: {
-          en: 'The stand empty and full, the conversations and the visitors.',
-          nl: 'De stand leeg en vol, de gesprekken en de bezoekers.',
+          en: 'Your stand, product demos and customer interviews, empty and full.',
+          nl: 'Je stand, productdemo’s en klantinterviews, leeg en vol.',
+        },
+      },
+      {
+        h: { en: 'Recap reels and a media bank', nl: 'Recapreels en een mediabank' },
+        p: {
+          en: 'Recap reels for your sponsors and partners, and a set of photos ready to use all year.',
+          nl: 'Recapreels voor je sponsors en partners, en een set foto’s die je het hele jaar kunt gebruiken.',
         },
       },
       {
@@ -338,7 +345,13 @@ export const servicePages: ServicePage[] = [
           nl: 'Een fotobooth op je stand trekt mensen aan. Bezoekers gaan naar huis met een portret.',
         },
       },
-      sameDay,
+      {
+        h: { en: 'Same-day hero shots', nl: 'Hero shots op dezelfde dag' },
+        p: {
+          en: 'Ready for your sales team to post on LinkedIn while the fair is still on.',
+          nl: 'Klaar voor je salesteam om op LinkedIn te zetten terwijl de beurs nog loopt.',
+        },
+      },
     ],
     packages: [
       {
@@ -409,7 +422,7 @@ export const servicePages: ServicePage[] = [
       { h: { en: 'Planned upfront', nl: 'Vooraf gepland' }, p: { en: 'Who matters, which formats, and when each goes live.', nl: 'Wie ertoe doet, welke formats en wanneer alles live gaat.' } },
       { h: { en: 'Crew across the floor', nl: 'Crew over de hele vloer' }, p: { en: 'Stages, breakouts and stands covered at once.', nl: 'Podia, breakouts en stands tegelijk vastgelegd.' } },
       { h: { en: 'An editor in the venue', nl: 'Een editor op locatie' }, p: { en: 'Footage comes in and goes out finished.', nl: 'Beeld komt binnen en gaat afgewerkt de deur uit.' } },
-      { h: { en: 'In your formats', nl: 'In jouw formats' }, p: { en: 'Clips, interviews, photos and recaps, on your timings.', nl: 'Clips, interviews, foto’s en recaps, op jouw tijden.' } },
+      { h: { en: 'About 12 pieces a day', nl: 'Zo’n 12 items per dag' }, p: { en: 'Short social videos, interview clips, photo selections, daily recaps, and speaker and partner highlights.', nl: 'Korte video’s voor social, interviewclips, fotoselecties, dagelijkse recaps en highlights van sprekers en partners.' } },
     ],
     compare: {
       a: { en: 'Event coverage', nl: 'Eventregistratie' },
@@ -430,8 +443,8 @@ export const servicePages: ServicePage[] = [
     },
     title: { en: 'Your event, live before you leave the floor.', nl: 'Je event online voordat je de beursvloer af bent.' },
     intro: {
-      en: 'A content team inside your event, with an editor publishing all day.',
-      nl: 'Een contentteam op je event, met een editor die de hele dag publiceert.',
+      en: 'A content team inside your event, with an editor publishing all day. Built for organisers, exhibitors and brands that need more than a gallery after the event.',
+      nl: 'Een contentteam op je event, met een editor die de hele dag publiceert. Voor organisatoren, exposanten en merken die meer nodig hebben dan een galerij achteraf.',
     },
     image: { project: 'medialab-ibc-2026', index: 4 },
     blocks: [
@@ -559,8 +572,8 @@ export const servicePages: ServicePage[] = [
     },
     title: { en: 'Professional content. Every month.', nl: 'Professionele content. Elke maand.' },
     intro: {
-      en: 'We visit, shoot and deliver content ready for your channels. One fixed monthly price.',
-      nl: 'We komen langs, maken het en leveren content klaar voor je kanalen. Eén vaste prijs per maand.',
+      en: 'Recurring shoot days, campaign visuals and a monthly content plan. Built for teams that need content between their big events.',
+      nl: 'Vaste shootdagen, campagnebeeld en een maandelijkse contentplanning. Voor teams die content nodig hebben tussen hun grote events door.',
     },
     image: { project: 'all4running', index: -1 },
     blocks: [
@@ -570,7 +583,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         h: { en: 'Shoot and edit', nl: 'Shoot en montage' },
-        p: { en: 'One shoot day, everything delivered ready to post.', nl: 'Eén shootdag, alles klaar om te posten.' },
+        p: { en: 'Recurring shoot days for social and campaign visuals, delivered ready to post.', nl: 'Vaste shootdagen voor social en campagnebeeld, klaar om te posten.' },
       },
       {
         h: { en: 'Look back', nl: 'Terugkijken' },
@@ -726,21 +739,25 @@ export const servicePages: ServicePage[] = [
     image: { project: 'agrigento-exhibition', index: -1 },
     blocks: [
       {
-        h: { en: 'Photos of the place', nl: 'Foto’s van de plek' },
-        p: { en: 'Landscapes, streets, food and people, in the right light.', nl: 'Landschappen, straten, eten en mensen, in het juiste licht.' },
+        h: { en: 'Destination shoot', nl: 'Bestemmingsshoot' },
+        p: { en: 'We go on our own, ahead of your guests, and photograph the place: landscapes, streets, food and people, in the right light.', nl: 'We gaan zelf, vóór je gasten, en fotograferen de plek: landschappen, straten, eten en mensen, in het juiste licht.' },
       },
       {
-        h: { en: 'Films of the trip', nl: 'Films van de reis' },
-        p: { en: 'We join the trip and film what guests live through.', nl: 'We reizen mee en filmen wat gasten beleven.' },
+        h: { en: 'Joining a group trip', nl: 'Meereizen met een groep' },
+        p: { en: 'We travel with your guests and film what they live through. Real moments, and we ask before anyone ends up in your marketing.', nl: 'We reizen mee met je gasten en filmen wat zij beleven. Echte momenten, en we vragen toestemming voordat iemand in je marketing komt.' },
       },
       {
-        h: { en: 'Ready for every channel', nl: 'Klaar voor elk kanaal' },
-        p: { en: 'Wide for web and print, vertical for reels.', nl: 'Breed voor web en print, verticaal voor reels.' },
+        h: { en: 'Photos from our archive', nl: 'Foto’s uit ons archief' },
+        p: { en: 'No time to send anyone? Pick from our travel archive. What you may use, where and for how long is set out in your quote.', nl: 'Geen tijd om iemand te sturen? Kies uit ons reisarchief. Wat je mag gebruiken, waar en hoe lang staat in je offerte.' },
+      },
+      {
+        h: { en: 'One trip, every channel', nl: 'Eén reis, elk kanaal' },
+        p: { en: 'For example, a week in Sicily gives you the hero photo for the destination page, a brochure spread and vertical reels for the launch.', nl: 'Een week Sicilië levert bijvoorbeeld de hoofdfoto voor de bestemmingspagina, een spread in de brochure en verticale reels voor de lancering.' },
       },
     ],
     audience: {
-      en: 'Travel agencies and tour operators who sell with images. One crew for every country.',
-      nl: 'Reisbureaus en touroperators die verkopen met beeld. Eén crew voor elk land.',
+      en: 'Travel agencies and tour operators who sell with images. Crew and travel are planned per trip.',
+      nl: 'Reisbureaus en touroperators die verkopen met beeld. Crew en reis plannen we per reis.',
     },
     packages: [
       {

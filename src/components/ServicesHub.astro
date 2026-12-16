@@ -38,7 +38,7 @@ const items = servicePages.map((s, i) => {
   </div>
   <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="wrap pb-10 md:pb-14">
-    <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <p class="tag-mono mb-6 text-paper/90" data-hero-intro><span aria-hidden="true">[ </span>{t.tag[lang]}<span aria-hidden="true"> ]</span></p>
     <div class="grid gap-6 md:grid-cols-12 md:items-end">
       <h1 class="text-display md:col-span-6" data-split>{t.h1[lang]}</h1>
       <p class="text-lead !leading-[1.26] text-paper/90 md:col-span-5 md:col-start-8" data-hero-intro>{t.sub[lang]}</p>
@@ -46,7 +46,7 @@ const items = servicePages.map((s, i) => {
     <div class="mt-10 grid gap-4 border-t border-paper/25 pt-5 text-paper/90 md:grid-cols-[auto_1fr] md:gap-x-8" data-hero-intro>
       {serviceGroups.map((g) => (
         <>
-          <p class="tag-mono text-paper/70">[ {g.label[lang]} ]</p>
+          <p class="tag-mono text-paper/70"><span aria-hidden="true">[ </span>{g.label[lang]}<span aria-hidden="true"> ]</span></p>
           <ol class="flex flex-wrap gap-x-6 gap-y-2">
             {items.filter(({ s }) => s.group === g.id).map(({ s, n }) => (
               <li><a href={`#${s.slug}`} class="link"><span class="font-mono text-sm tabular-nums text-paper/70">{n}</span> {serviceNames[s.slug][lang]}</a></li>

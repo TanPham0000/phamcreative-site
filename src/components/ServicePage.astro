@@ -98,7 +98,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
   </div>
   <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="wrap pb-10 md:pb-14">
-    <p class="tag mb-6" data-hero-intro>[ {serviceNames[s.slug][lang]} ]</p>
+    <p class="tag mb-6" data-hero-intro><span aria-hidden="true">[ </span>{serviceNames[s.slug][lang]}<span aria-hidden="true"> ]</span></p>
     <h1 class="max-w-[15ch] text-display" data-split>{s.title[lang]}</h1>
     <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
       <div class="max-w-[46ch]" data-hero-intro>
@@ -124,6 +124,22 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
         <Image src={pic.src} alt="" widths={[480, 800, 1200, 1600]} sizes={i === 0 ? '45vw' : '28vw'} loading={i === 0 ? 'eager' : 'lazy'} class="fill" data-parallax="6" />
       </figure>
     ))}
+  </section>
+)}
+
+{s.videos && (
+  <section class="films pt-[var(--section)]" aria-label={t.films[lang]}>
+    <div class="wrap pb-8"><h2 class="text-h1" data-split>{t.films[lang]}</h2></div>
+    <div class="grid gap-[var(--gap-photo)] px-[var(--gap-photo)]">
+      {s.videos.map((v) => (
+        <figure class="relative" data-reveal>
+          <YouTube url={v.url} title={v.title} poster="maxres" class="film" />
+          <figcaption class="pointer-events-none absolute bottom-0 left-0 p-[clamp(1rem,2.5vw,2.25rem)] text-paper">
+            <span class="block text-h2 font-semibold">{v.title}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   </section>
 )}
 
@@ -233,7 +249,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
       </div>
     )}
     <div class="plan-text">
-      <p class="tag-mono text-red-deep">[ {s.slug === 'travel' ? t.planTagTrip[lang] : t.planTag[lang]} ]</p>
+      <p class="tag-mono text-red-deep"><span aria-hidden="true">[ </span>{s.slug === 'travel' ? t.planTagTrip[lang] : t.planTag[lang]}<span aria-hidden="true"> ]</span></p>
       <h2 id="plan-h" class="mt-4 text-h1" data-split>{(s.plan?.h ?? t.planH)[lang]}</h2>
       <p class="mt-6 max-w-[46ch] text-lead text-ink-2" data-reveal>{(s.plan?.p ?? t.planP)[lang]}</p>
     </div>
@@ -261,7 +277,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
   <section class="wrap py-[var(--section)]" aria-labelledby="for-h">
     <div class="aud">
       <div class="aud-text">
-        <p id="for-h" class="tag-mono text-red-deep">[ {t.forH[lang]} ]</p>
+        <p id="for-h" class="tag-mono text-red-deep"><span aria-hidden="true">[ </span>{t.forH[lang]}<span aria-hidden="true"> ]</span></p>
         <p class="mt-5 text-h1" data-split>{s.audience[lang].split('. ')[0]}.</p>
         {s.audience[lang].split('. ').length > 1 && (
           <p class="mt-6 max-w-[42ch] text-lead text-ink-2" data-reveal>{s.audience[lang].split('. ').slice(1).join('. ')}</p>
@@ -272,22 +288,6 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
           <Image src={audiencePic.src} alt={audiencePic.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 40vw, 100vw" class="fill" data-parallax="5" />
         </div>
       )}
-    </div>
-  </section>
-)}
-
-{s.videos && (
-  <section class="films pt-[var(--section)]" aria-label={t.films[lang]}>
-    <div class="wrap pb-8"><h2 class="text-h1" data-split>{t.films[lang]}</h2></div>
-    <div class="grid gap-[var(--gap-photo)] px-[var(--gap-photo)]">
-      {s.videos.map((v) => (
-        <figure class="relative" data-reveal>
-          <YouTube url={v.url} title={v.title} poster="maxres" class="film" />
-          <figcaption class="pointer-events-none absolute bottom-0 left-0 p-[clamp(1rem,2.5vw,2.25rem)] text-paper">
-            <span class="block text-h2 font-semibold">{v.title}</span>
-          </figcaption>
-        </figure>
-      ))}
     </div>
   </section>
 )}

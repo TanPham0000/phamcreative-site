@@ -216,6 +216,20 @@ export const faq: { q: T; a: T }[] = [
     },
   },
   {
+    q: { en: 'Can you scale the production team to our event?', nl: 'Kunnen jullie de crew afstemmen op ons event?' },
+    a: {
+      en: 'Yes. From a single photographer to a team covering several halls, stages and activations. We build the crew around your schedule and what you need delivered.',
+      nl: 'Ja. Van één fotograaf tot een team over meerdere hallen, podia en activaties. We stellen de crew samen rond je programma en wat je opgeleverd wilt hebben.',
+    },
+  },
+  {
+    q: { en: 'Can you publish content during the event?', nl: 'Kunnen jullie tijdens het event al content publiceren?' },
+    a: {
+      en: 'Yes. With our on-site newsroom we edit and publish photo and video throughout the event, following a content plan we agree with you.',
+      nl: 'Ja. Met onze newsroom op locatie monteren en publiceren we foto en video tijdens het hele event, volgens een contentplan dat we samen afspreken.',
+    },
+  },
+  {
     q: { en: 'Can you cover a multi-day fair?', nl: 'Kunnen jullie een meerdaagse beurs vastleggen?' },
     a: {
       en: 'Yes. Same crew every day, with a selection every evening.',

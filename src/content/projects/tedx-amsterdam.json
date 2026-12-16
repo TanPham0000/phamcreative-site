@@ -54,17 +54,19 @@
   "videos": [],
   "en": {
     "title": "TEDx Amsterdam",
-    "description": "Same-day event photography that took TEDx Amsterdam's stage moments straight to the feed.",
+    "description": "From the TEDxAmsterdam stage straight to the feed. Photos shot, edited and delivered while the event was still on.",
     "challenge": "A TEDx stage produces its best moments in seconds, and their value drops the longer they sit on a card. The challenge was to cover a full day of talks and deliver social-ready frames while the event was still running, without the coverage itself becoming a presence in the room.",
-    "approach": "",
-    "results": "<p>TEDx Amsterdam brings some of the country's sharpest ideas to one stage. The moments that matter happen fast, and they are worth more the sooner they are seen.</p><p>We covered the event as photographers and turned stage moments into ready-to-post social content before the day ended. Speakers and attendees shared it while the room was still full.</p><p>The result: posts carrying our content pulled over 100,000 views across LinkedIn and Instagram, stretching the reach of a single day well beyond the venue.</p>"
+    "approach": "We covered the full day of talks as photographers and edited between sessions, so the best stage moments were ready to post before the day ended.",
+    "results": "<p>Speakers and attendees shared the photos while the room was still full.</p><p>Posts with our photos passed 100,000 views on LinkedIn and Instagram.</p>",
+    "delivery": "Ready-to-post photos of the speakers and the room, delivered while the event was still running."
   },
   "nl": {
     "title": "TEDx Amsterdam",
-    "description": "Event­fotografie op dezelfde dag, die de mooiste momenten van het TEDx Amsterdam-podium direct op de feed bracht.",
+    "description": "Van het TEDxAmsterdam-podium direct naar de feed. Foto’s gemaakt, bewerkt en geleverd terwijl het event nog bezig was.",
     "challenge": "Een TEDx-podium levert zijn beste momenten in een paar seconden op, en de waarde ervan neemt af naarmate ze langer op een geheugenkaart blijven staan. De uitdaging was om een volledige dag aan talks vast te leggen en beelden te leveren die direct geschikt zijn voor social media, terwijl het evenement nog bezig was, zonder dat de fotografen zelf in de zaal stoorden.",
-    "approach": "",
-    "results": "<p>TEDx Amsterdam brengt enkele van de scherpste ideeën van het land samen op één podium. De momenten die ertoe doen gebeuren snel, en ze zijn meer waard naarmate ze eerder worden gezien.</p><p>Wij fotografeerden het evenement en maakten van momenten op het podium kant-en-klare content voor social media, nog voordat de dag voorbij was. Sprekers en bezoekers deelden die content terwijl de zaal nog vol zat.</p><p>Het resultaat: berichten met onze content behaalden meer dan 100.000 weergaven op LinkedIn en Instagram, waardoor één dag ver buiten de zaal bereik had.</p>"
+    "approach": "We fotografeerden de hele dag aan talks en bewerkten tussen de sessies door, zodat de beste momenten klaar waren om te posten voordat de dag voorbij was.",
+    "results": "<p>Sprekers en bezoekers deelden de foto’s terwijl de zaal nog vol zat.</p><p>Berichten met onze foto’s haalden meer dan 100.000 weergaven op LinkedIn en Instagram.</p>",
+    "delivery": "Foto’s van de sprekers en de zaal, klaar om te posten, geleverd terwijl het event nog liep."
   },
   "seo": {
     "title": "TEDx Amsterdam - PHAM. Creative",

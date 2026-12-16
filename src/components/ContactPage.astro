@@ -36,8 +36,8 @@ const t = {
   missing: { en: 'Fill in the fields marked in red.', nl: 'Vul de rood gemarkeerde velden in.' },
   badEmail: { en: 'That email address looks incomplete.', nl: 'Dat e-mailadres lijkt niet compleet.' },
   keys: {
-    en: { need: 'Service', event: 'Event', when: 'When', where: 'Where', days: 'Days', name: 'Name', company: 'Company', email: 'Email', note: 'Note', page: 'Sent from' },
-    nl: { need: 'Dienst', event: 'Event', when: 'Wanneer', where: 'Waar', days: 'Dagen', name: 'Naam', company: 'Bedrijf', email: 'E-mail', note: 'Opmerking', page: 'Verstuurd vanaf' },
+    en: { need: 'Service', event: 'Event', when: 'When', where: 'Where', days: 'Days', name: 'Name', company: 'Company', email: 'Email', note: 'Note' },
+    nl: { need: 'Dienst', event: 'Event', when: 'Wanneer', where: 'Waar', days: 'Dagen', name: 'Naam', company: 'Bedrijf', email: 'E-mail', note: 'Opmerking' },
   },
   doneH: { en: 'Thank you.', nl: 'Dank je.' },
   doneP: { en: 'Your brief is in. We reply by email with questions or a quote.', nl: 'Je briefing is binnen. We reageren per mail met vragen of een offerte.' },
@@ -234,7 +234,6 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
         need: d.getAll('need').join(', '),
         event: d.get('event'), when: d.get('when'), where: d.get('where'), days: d.get('days'),
         name: d.get('name'), company: d.get('company'), email: d.get('email'), note: d.get('note'),
-        page: location.pathname,
       };
       const doneText = form.querySelector<HTMLElement>('[data-done-text]')!;
       const finish = (msg: string) => {

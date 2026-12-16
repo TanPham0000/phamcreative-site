@@ -18,11 +18,12 @@ function parseBody(body: string): Omit<Copy, 'title'> {
   const find = (words: RegExp, i: number) => (sections.find((s) => words.test(s.head)) ?? sections[i])?.text ?? '';
   const plain = (t: string) => t.split(/\n+/).map((l) => l.replace(/^[-*]\s+/, '').trim()).filter(Boolean).join('\n');
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const results = plain(find(/deliver|result|opgeleverd|opleverde|resultaat/, 2));
+  const results = plain(find(/result|impact|it delivered|opgeleverd|opleverde|resultaat/, 2));
   return {
     description: intro.replace(/\s+/g, ' '),
     challenge: plain(find(/brief|vraag|challenge/, 0)),
-    approach: plain(find(/shot|how|aanpak|aangepakt/, 1)),
+    approach: plain(find(/shot|how|approach|aanpak|aangepakt/, 1)),
+    delivery: plain(sections.find((x) => /we delivered|delivery|wat we leverden/.test(x.head))?.text ?? ''),
     results: results ? results.split('\n').map((l) => `<p>${esc(l)}</p>`).join('') : '',
   };
 }

@@ -7,6 +7,7 @@ import Clients from './Clients.astro';
 import WorkPanel from '../WorkPanel.astro';
 import Faq from '../Faq.astro';
 import CloseCta from '../CloseCta.astro';
+import YouTube from '../YouTube.astro';
 import { getProjects } from '../../lib/projects';
 import { process, faq } from '../../data/site';
 import { servicePages } from '../../data/services';
@@ -32,15 +33,18 @@ const partners = team.filter((m) => !m.crew);
 // Travel has its own page but stays off the home bands, which are about events.
 // One plain line per service tile: what you get, nothing more.
 const tileLines: Record<string, { en: string; nl: string }> = {
-  photography: { en: 'Photos of your conference, trade fair or company event.', nl: 'Foto’s van je congres, beurs of bedrijfsevent.' },
-  videography: { en: 'Aftermovies, interviews and short clips of your event.', nl: 'Aftermovies, interviews en korte clips van je event.' },
-  stands: { en: 'Photo and video of your stand and the people on it.', nl: 'Foto en video van je stand en de mensen erop.' },
-  newsroom: { en: 'Photos and clips, edited and posted during your event.', nl: 'Foto’s en clips, gemonteerd en gedeeld tijdens je event.' },
-  multicam: { en: 'Every talk filmed from three angles, one film per speaker.', nl: 'Elke talk gefilmd vanuit drie hoeken, één film per spreker.' },
-  retainer: { en: 'Photo and video for your channels, every month.', nl: 'Foto en video voor je kanalen, elke maand.' },
-  'image-bank': { en: 'Team portraits and office photos for your employer branding.', nl: 'Teamportretten en kantoorfoto’s voor je employer branding.' },
-  travel: { en: 'Photo and video for travel agencies, shot on the trip itself.', nl: 'Foto en video voor reisbureaus, gemaakt op de reis zelf.' },
+  photography: { en: 'The people, moments and details that bring your event to life. From conference stages to busy exhibition floors.', nl: 'De mensen, momenten en details die je event tot leven brengen. Van congrespodium tot drukke beursvloer.' },
+  videography: { en: 'Aftermovies, interviews and social-first video that keep your event visible beyond the show floor.', nl: 'Aftermovies, interviews en video voor social, zodat je event ook na de beurs zichtbaar blijft.' },
+  stands: { en: 'Your stand, your team, your visitors. Photo and video that give your presence a life beyond the event.', nl: 'Je stand, je team, je bezoekers. Foto en video die je beursdeelname laten doorwerken na het event.' },
+  newsroom: { en: 'An on-site production team capturing, editing and publishing content while your event is happening.', nl: 'Een productieteam op locatie dat content maakt, monteert en publiceert terwijl je event loopt.' },
+  multicam: { en: 'Multi-camera recordings of your speakers and sessions, ready to share, repurpose and revisit.', nl: 'Opnames met meerdere camera’s van je sprekers en sessies, klaar om te delen, te hergebruiken en terug te kijken.' },
+  retainer: { en: 'Consistent photo and video for brands that need fresh material throughout the year.', nl: 'Doorlopend foto en video voor merken die het hele jaar nieuw materiaal nodig hebben.' },
+  'image-bank': { en: 'A library of photos that gives your website, socials and communications one consistent look.', nl: 'Een fotobibliotheek die je website, socials en communicatie één herkenbare beeldtaal geeft.' },
+  travel: { en: 'Destination photos and travel films that help travel agencies turn places into trips people want to book.', nl: 'Bestemmingsfoto’s en reisfilms die reisbureaus helpen van plekken reizen te maken die mensen willen boeken.' },
 };
+const films = servicePages.find((x) => x.slug === 'videography')?.videos ?? [];
+const nr = servicePages.find((x) => x.slug === 'newsroom');
+const nrImg = nr ? serviceImage(nr, projects) : undefined;
 const rows = servicePages.map((s) => ({ s, img: serviceImage(s, projects), line: tileLines[s.slug]?.[lang] ?? s.intro[lang] }));
 
 const t = {
@@ -48,10 +52,20 @@ const t = {
   workSub: { en: 'Trade fairs, conferences and brand events, shot for the teams behind them.', nl: 'Beurzen, congressen en brand events, gemaakt voor de teams erachter.' },
   allWork: { en: `All ${projects.length} projects`, nl: `Alle ${projects.length} projecten` },
   services: { en: 'What we do', nl: 'Wat we doen' },
+  servicesSub: { en: 'Photo, video and content production, built around what you need to communicate.', nl: 'Foto, video en content, gemaakt rond wat jij wilt vertellen.' },
+  films: { en: 'Event films', nl: 'Eventfilms' },
+  filmsSub: { en: 'Recent aftermovies from the fair floor.', nl: 'Recente aftermovies van de beursvloer.' },
+  allFilms: { en: 'More about event video', nl: 'Meer over eventvideo' },
+  nrTag: { en: 'Event newsroom', nl: 'Eventnewsroom' },
+  nrH: { en: 'Your event, live before you leave the floor.', nl: 'Je event online voordat je de beursvloer af bent.' },
+  nrP: { en: 'An on-site team that films, edits and publishes all day. Built for organisers, exhibitors and brands that need more than a gallery after the event.', nl: 'Een team op locatie dat de hele dag filmt, monteert en publiceert. Voor organisatoren, exposanten en merken die meer nodig hebben dan een galerij achteraf.' },
+  nrGo: { en: 'How the newsroom works', nl: 'Zo werkt de newsroom' },
+  ctaHead: { en: 'Something happening soon?', nl: 'Staat er iets op de planning?' },
+  ctaSub: { en: 'Tell us what you’re planning. We’ll figure out the right crew, coverage and delivery plan together.', nl: 'Vertel wat je van plan bent. Samen bepalen we de juiste crew, dekking en planning.' },
   allServices: { en: 'All services', nl: 'Alle diensten' },
   process: { en: 'How it works', nl: 'Hoe het werkt' },
   crew: { en: 'The crew', nl: 'De crew' },
-  crewText: { en: 'Photographers, filmmakers and editors based in and around Amsterdam.', nl: 'Fotografen, filmmakers en editors uit Amsterdam en omgeving.' },
+  crewText: { en: 'Backed by a vetted European crew of 10+ camera operators, editors and VFX specialists, for productions across several halls.', nl: 'Met een vaste Europese crew van 10+ cameramensen, editors en VFX-specialisten, voor producties over meerdere hallen.' },
   about: { en: 'Meet the crew', nl: 'Maak kennis met de crew' },
   partners: { en: 'Partners', nl: 'Partners' },
   partnersLine: { en: 'The studios we team up with.', nl: "De studio's waarmee we samenwerken." },
@@ -74,18 +88,39 @@ const t = {
   </div>
 </section>
 
+
+<section class="pt-[var(--section)]" aria-labelledby="films-h">
+  <div class="wrap sec-head pb-8">
+    <h2 id="films-h" class="text-h1" data-split>{t.films[lang]}</h2>
+    <p data-reveal>{t.filmsSub[lang]}</p>
+  </div>
+  <ul class="films">
+    {films.map((v, i) => (
+      <li class:list={[i === 0 && 'first']} data-reveal>
+        <YouTube url={v.url} title={v.title} poster="maxres" class="film" />
+        <p class="mt-3 text-sm text-ink-2">{v.caption[lang]}</p>
+      </li>
+    ))}
+  </ul>
+  <div class="wrap pt-10">
+    <a href={localize('/services/videography', lang)} class="btn btn-ghost">{t.allFilms[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
 <section class="py-[var(--section)]" aria-labelledby="services-h">
   <div class="wrap sec-head pb-8">
     <h2 id="services-h" class="text-h1" data-split>{t.services[lang]}</h2>
+    <p data-reveal>{t.servicesSub[lang]}</p>
   </div>
   <ul class="tiles">
-    {rows.map(({ s, img, line }) => (
+    {rows.map(({ s, img, line }, i) => (
       <li>
         <a href={localize(s.path, lang)} class="band grain group" data-cursor="view">
           <div class="band-media" aria-hidden="true">
             <Image {...srcProps(img.src)} alt=""  widths={[480, 720, 960, 1280]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" loading="lazy" class="fill" data-parallax="6" />
           </div>
           <div class="band-shade" aria-hidden="true"></div>
+          <span class="band-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <div class="band-text">
             <h3 class="text-h3">{serviceNames[s.slug][lang]}</h3>
             <p class="band-line mt-2 max-w-[34ch] text-sm leading-snug text-paper/85">{line}</p>
@@ -98,6 +133,30 @@ const t = {
   <div class="wrap pt-10">
     <a href={localize('/services', lang)} class="btn btn-ghost">{t.allServices[lang]} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
+</section>
+
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="nr-h">
+  <a href={localize('/services/newsroom', lang)} class="nr grain group" data-cursor="view">
+    <div class="nr-media" aria-hidden="true">
+      {nrImg && <Image {...srcProps(nrImg.src)} alt="" widths={[800, 1280, 1920]} sizes="100vw" loading="lazy" class="fill" data-parallax="8" />}
+    </div>
+    <div class="nr-shade" aria-hidden="true"></div>
+    <div class="nr-body">
+      <p class="tag-mono text-paper/90"><span aria-hidden="true">[ </span>{t.nrTag[lang]}<span aria-hidden="true"> ]</span></p>
+      <h2 id="nr-h" class="mt-4 max-w-[18ch] text-h1">{t.nrH[lang]}</h2>
+      <p class="mt-5 max-w-[48ch] text-lead text-paper/90">{t.nrP[lang]}</p>
+      {nr?.highlight && <p class="mt-8 font-mono text-sm text-paper/80">{nr.highlight.title[lang]}</p>}
+      {nr?.highlight && (
+        <ul class="mt-3 flex flex-wrap gap-x-10 gap-y-4">
+          {nr.highlight.stats.map((st) => (
+            <li><span class="block font-heading text-[clamp(2rem,1.4rem+2vw,3.25rem)] font-semibold leading-none">{typeof st.value === 'string' ? st.value : st.value[lang]}</span><span class="text-sm text-paper/80">{st.label[lang]}</span></li>
+          ))}
+        </ul>
+      )}
+      <span class="btn btn-light mt-8">{t.nrGo[lang]} <span class="arrow" aria-hidden="true">→</span></span>
+    </div>
+  </a>
 </section>
 
 <section class="process" aria-labelledby="process-h" data-hscroll>
@@ -168,7 +227,7 @@ const t = {
 
 <Faq items={faq} lang={lang} />
 
-<CloseCta />
+<CloseCta head={t.ctaHead} sub={t.ctaSub} />
 
 <style>
   /* Services as a grid of photo tiles: name at the bottom, one line on hover. */
@@ -183,11 +242,21 @@ const t = {
   .band-text { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(1.25rem, 2.2vw, 2rem); }
   /* The line is always shown: you should know what a service is without hovering. */
   .band-line { margin-top: 0.5rem; }
+  .band-n { position: absolute; left: clamp(1.25rem, 2.2vw, 2rem); top: clamp(1.25rem, 2.2vw, 2rem); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-paper); text-shadow: 0 1px 8px rgb(34 28 24 / 0.6); }
   .band-go { position: absolute; right: clamp(1rem, 1.8vw, 1.5rem); top: clamp(1rem, 1.8vw, 1.5rem); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(250 247 245 / 0.18); box-shadow: inset 0 0 0 1px rgb(250 247 245 / 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--color-paper); transition: background-color 0.5s var(--ease-out-expo), transform 0.7s var(--ease-out-expo); }
   .band-go .ico-arrow { width: 1rem; height: 1rem; transition: transform 0.6s var(--ease-out-expo); }
   .band:hover .band-go { background: var(--color-red); box-shadow: none; transform: scale(1.08); }
   .band:hover .band-go .ico-arrow { transform: translateX(2px); }
 
+  /* Films: one large, the rest beside it. */
+  .films { display: grid; gap: var(--gap-photo) clamp(0.75rem, 1.5vw, 1.25rem); padding-inline: var(--gutter); }
+  @media (min-width: 768px) { .films { grid-template-columns: 2fr 1fr; } .films .first { grid-row: span 2; } }
+  /* Newsroom feature: a full photo card, the studio's main event service. */
+  .nr { position: relative; isolation: isolate; display: flex; min-height: clamp(34rem, 85vh, 48rem); overflow: hidden; color: var(--color-paper); }
+  .nr-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+  .nr-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(34 28 24 / 0.9), rgb(34 28 24 / 0.45) 55%, rgb(34 28 24 / 0.2)); }
+  .nr-body { margin-top: auto; padding: clamp(1.5rem, 4vw, 3.5rem); }
+  .nr:hover .btn-light { background: var(--color-red); color: var(--color-paper); }
   /* Pinned: the steps sit in the middle of the screen, images kept short so the text stays in view. */
   .process { overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav-h) + 1rem) 2rem; }
   .track-wrap { overflow: hidden; }
