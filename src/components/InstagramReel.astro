@@ -1,0 +1,56 @@
+---
+/**
+ * An Instagram reel that loads only when someone presses play: until then it is
+ * a plain card, so Instagram sets no cookies and adds no weight to the page.
+ */
+interface Props {
+  /** The reel id, the part after /reel/ in its link. */
+  id: string;
+  title: string;
+  label: string;
+}
+const { id, title, label } = Astro.props;
+const href = `https://www.instagram.com/reel/${id}/`;
+---
+
+<ig-reel class="reel" data-id={id} data-title={title}>
+  <button type="button" class="reel-play" aria-label={`${label}: ${title}`}>
+    <span class="reel-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+    </span>
+    <span class="reel-title">{title}</span>
+    <span class="reel-note">{label}</span>
+  </button>
+  <a class="reel-link" href={href} target="_blank" rel="noopener">Instagram ↗</a>
+</ig-reel>
+
+<style>
+  .reel { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; background: var(--color-ink); color: var(--color-paper); }
+  .reel-play { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.25rem; padding: 1.25rem; text-align: left; cursor: pointer;
+    background: radial-gradient(120% 80% at 50% 0%, rgb(224 48 30 / 0.35), transparent 60%); transition: background-color 0.6s var(--ease-out-expo); }
+  .reel-play:hover { background-color: rgb(255 255 255 / 0.04); }
+  .reel-icon { position: absolute; left: 50%; top: 45%; translate: -50% -50%; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 999px; background: var(--color-paper); color: var(--color-ink); transition: scale 0.5s var(--ease-out-expo); }
+  .reel-play:hover .reel-icon { scale: 1.08; }
+  .reel-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.125rem; line-height: 1.15; }
+  .reel-note { font-size: 0.8125rem; color: rgb(250 247 245 / 0.7); }
+  .reel-link { position: absolute; right: 1rem; top: 1rem; font-size: 0.8125rem; color: rgb(250 247 245 / 0.8); }
+  .reel-link:hover { color: var(--color-paper); }
+  .reel :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+</style>
+
+<script>
+  class IgReel extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('.reel-play')?.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = `https://www.instagram.com/reel/${this.dataset.id}/embed/`;
+        f.title = this.dataset.title ?? 'Instagram reel';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture';
+        f.setAttribute('scrolling', 'no');
+        this.replaceChildren(f);
+        f.focus();
+      }, { once: true });
+    }
+  }
+  customElements.define('ig-reel', IgReel);
+</script>

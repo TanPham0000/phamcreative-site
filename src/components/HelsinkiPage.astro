@@ -1,4 +1,5 @@
 ---
+import InstagramReel from './InstagramReel.astro';
 // /helsinki: Slush Week 2026 recap. Content in src/data/helsinki.ts, photos in
 // src/assets/helsinki/ (sorted by name, the first is the hero). Sections
 // without content stay hidden, so the page grows as material comes in.
@@ -16,14 +17,17 @@ const photos = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(
 const [hero, ...gallery] = photos;
 // In file order after the hero (02 to 06).
 const galleryAlt = [
+  { en: 'The Slush 2026 main stage in Helsinki', nl: 'Het hoofdpodium van Slush 2026 in Helsinki' },
   { en: 'On stage at Slush 2026', nl: 'Op het podium van Slush 2026' },
-  { en: 'The crew with their portraits at Slush', nl: 'De crew met hun portretten op Slush' },
-  { en: 'Slush Week poster', nl: 'Slush Week-poster' },
+  { en: 'Backstage at Slush 2026', nl: 'Backstage op Slush 2026' },
 ];
 
 const t = {
   source: { en: 'Source', nl: 'Bron' },
   films: { en: 'The films', nl: 'De films' },
+  reels: { en: 'On Instagram', nl: 'Op Instagram' },
+  reel: { en: 'Reel', nl: 'Reel' },
+  reelLoad: { en: 'Plays from Instagram', nl: 'Speelt af via Instagram' },
   photos: { en: 'The week in photos', nl: 'De week in foto’s' },
   alt: { en: 'Slush 2026 in Helsinki', nl: 'Slush 2026 in Helsinki' },
   credit: {
@@ -36,7 +40,7 @@ const t = {
 {hero ? (
   <section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
     <div class="absolute inset-0 -z-10" data-hero-media>
-      <Image src={hero} alt={lang === 'nl' ? 'Het hoofdpodium van Slush 2026 in Helsinki' : 'The Slush 2026 main stage in Helsinki'} widths={[960, 1440, 1920, 2400]} sizes="100vw" class="fill" loading="eager" fetchpriority="high" />
+      <Image src={hero} alt={lang === 'nl' ? 'Groepsfoto op het hoofdpodium van Slush 2026' : 'Group photo on the Slush 2026 main stage'} widths={[960, 1440, 1920, 2400]} sizes="100vw" class="fill" loading="eager" fetchpriority="high" />
     </div>
     <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="wrap pb-[clamp(3rem,8vw,6rem)]">
@@ -90,6 +94,17 @@ const t = {
   </section>
 )}
 
+{h.reels.length > 0 && (
+  <section class="wrap pb-[var(--section)]" aria-labelledby="hel-reels">
+    <h2 id="hel-reels" class="text-h2 mb-8" data-split>{t.reels[lang]}</h2>
+    <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {h.reels.map((id, i) => (
+        <li data-reveal><InstagramReel id={id} title={`${t.reel[lang]} ${i + 1}`} label={t.reelLoad[lang]} /></li>
+      ))}
+    </ul>
+  </section>
+)}
+
 {gallery.length > 0 && (
   <section class="pb-[var(--section)]" aria-labelledby="hel-photos">
     <h2 id="hel-photos" class="wrap text-h2 mb-8" data-split>{t.photos[lang]}</h2>
@@ -114,7 +129,7 @@ const t = {
 <style>
   .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-photo, 2px); padding-inline: var(--gap-photo, 2px); }
   .gallery :global(.wide) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-  .gallery :global(.tall) { aspect-ratio: 4 / 5; }
+  .gallery :global(.tall) { aspect-ratio: 3 / 2; }
 </style>
 
 <p class="wrap pb-12 text-sm text-ink-3">{t.credit[lang]}</p>

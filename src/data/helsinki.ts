@@ -39,6 +39,9 @@ export const helsinki = {
     } as T,
   },
 
+  // Instagram reels from Slush 2026 (the id after /reel/ in the link). They load on press.
+  reels: ['Df7sfNBJ4ZR', 'Df7FM3xAAa8', 'Df4s3stAUbs', 'Df2ZBZiBidl'],
+
   // Films, served from public/helsinki (H.264, poster frame next to each file).
   videos: [
     { src: '/helsinki/slush-recap.mp4', poster: '/helsinki/slush-recap.jpg', title: { en: 'Slush 2026 recap', nl: 'Slush 2026 terugblik' }, length: '0:48' },
