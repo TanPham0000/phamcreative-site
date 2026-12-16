@@ -20,7 +20,7 @@ interface Props {
   schema?: (Record<string, unknown> | null)[];
 }
 
-const { title, description, image = '/og-default.jpg', translated = true, noindex = false, schema = [] } = Astro.props;
+const { title, description, image = '/og-share.jpg', translated = true, noindex = false, schema = [] } = Astro.props;
 const lang = getLang(Astro.url);
 const site = Astro.site!;
 // /index and /nl/index come from build.format 'file'; the real addresses are / and /nl.
