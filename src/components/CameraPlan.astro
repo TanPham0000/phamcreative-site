@@ -1,0 +1,216 @@
+---
+// Interactive camera plan (from the live site and the TEDx proposal):
+// a top view that works everywhere, and a 3D room with a camera-eye view
+// that loads when it scrolls near (on phones only after a tap).
+import { venue, cameras, planText as t } from '../data/camera-plan';
+import { floorplanSVG } from '../lib/geometry';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const cams = cameras(lang);
+const plan = floorplanSVG(venue, cams);
+const labels = Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v[lang]]));
+const data = JSON.stringify({ venue, cameras: cams, labels });
+---
+
+<section class="cp wrap py-[var(--section)]" aria-labelledby="cp-title">
+  <div class="sec-head">
+    <h2 id="cp-title" class="text-h1" data-split>{t.title[lang]}</h2>
+    <p data-reveal>{t.intro[lang]}</p>
+  </div>
+
+  <div class="layout mt-8" data-reveal>
+    <div>
+      <div class="viewer" id="viewer" data-mode="top" data-lenis-prevent>
+        <canvas id="cp-canvas" aria-label={`3D model of the ${venue.hall} with camera positions`}></canvas>
+        <div class="top" id="cp-top" set:html={plan} />
+        <div class="hud" aria-hidden="true">
+          <span class="tl"><i class="rec"></i><b id="hud-cam">CAM 1</b></span>
+          <span class="tr" id="hud-body"></span>
+          <span class="bl" id="hud-lens"></span>
+          <span class="br">{t.zoom[lang]} · UHD 25P · 16:9</span>
+          <span class="safe"></span>
+        </div>
+        <button class="load btn btn-light" id="cp-load" type="button">{t.load[lang]}</button>
+        <span class="hint" id="cp-hint">{t.hint[lang]}</span>
+      </div>
+      <div class="bar">
+        <div class="seg" role="group">
+          <button type="button" class="chip" data-mode="orbit">{t.orbit[lang]}</button>
+          <button type="button" class="chip" data-mode="pov">{t.pov[lang]}</button>
+          <button type="button" class="chip" data-mode="top">{t.top[lang]}</button>
+        </div>
+        <div class="seg" role="group">
+          <button type="button" class="chip" data-room="empty">{t.empty[lang]}</button>
+          <button type="button" class="chip on" data-room="full">{t.full[lang]}</button>
+        </div>
+      </div>
+      <p class="note">{t.note[lang]}</p>
+    </div>
+
+    <aside class="side">
+      <div class="cams">
+        {cams.map((c, i) => (
+          <button type="button" class:list={['cam', i === 0 && 'on']} data-cam={c.id}>
+            <span class="id">CAM {c.id}</span><b>{c.short}</b><span class="fl" data-fl={c.id}>{c.lens}mm</span>
+          </button>
+        ))}
+      </div>
+      <div class="detail" id="cp-detail"></div>
+      <div><p class="mono-s">{t.focal[lang]}</p><div class="lrow" id="cp-lenses"></div></div>
+      <p class="mono-s">{t.sync[lang]}</p>
+    </aside>
+  </div>
+  <script type="application/json" id="cp-data" set:html={data} />
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; }
+  .viewer { position: relative; aspect-ratio: 16 / 9; background: #120f0d; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .top { position: absolute; inset: 0; display: none; place-items: center; background: #171310; padding: 2%; }
+  .viewer[data-mode='top'] .top { display: grid; }
+  .top :global(svg) { width: 100%; height: 100%; }
+  .top :global(.fp-room) { fill: #1e1916; stroke: #faf7f5; stroke-width: 2; }
+  .top :global(.fp-balc) { fill: #241e1a; stroke: #a59a90; stroke-dasharray: 6 5; }
+  .top :global(.fp-stage) { fill: #2c2520; stroke: #a59a90; }
+  .top :global(.fp-red) { fill: #e00000; opacity: 0.8; }
+  .top :global(.fp-speaker), .top :global(.fp-screen) { fill: #faf7f5; }
+  .top :global(.fp-seat) { fill: #3a322c; } .top :global(.fp-seat2) { fill: #332c27; }
+  .top :global(.fp-riser) { fill: none; stroke: #faf7f5; stroke-dasharray: 4 3; }
+  .top :global(.fp-cone) { fill: #e0301e; fill-opacity: 0.05; stroke: #e0301e; stroke-opacity: 0.35; transition: all 0.3s; }
+  .top :global(.fp-cone.on) { fill-opacity: 0.2; stroke-opacity: 1; }
+  .top :global(.fp-cam circle) { fill: #4a413a; stroke: #120f0d; stroke-width: 2; cursor: pointer; transition: fill 0.2s; }
+  .top :global(.fp-cam.on circle) { fill: #e0301e; }
+  .top :global(.fp-n) { fill: #fff; font-family: var(--font-mono); font-size: 12px; font-weight: 700; pointer-events: none; }
+  .top :global(.fp-cam.on .fp-n) { fill: #221c18; }
+  .top :global(.fp-t) { fill: #b9aea4; font-family: var(--font-mono); font-size: 11px; }
+  .top :global(.fp-dim) { stroke: #8a7f76; }
+  .hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-mono); font-size: clamp(9px, 1vw, 12px); color: #fff; display: none; }
+  .viewer[data-mode='pov'] .hud { display: block; }
+  .hud span { position: absolute; padding: 2.2% 2.6%; text-shadow: 0 1px 3px #000; }
+  .hud .tl { top: 0; left: 0; } .hud .tr { top: 0; right: 0; } .hud .bl { bottom: 0; left: 0; } .hud .br { bottom: 0; right: 0; }
+  .hud .safe { inset: 5%; padding: 0; border: 1px solid rgb(255 255 255 / 0.3); }
+  .rec { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: #e00000; margin-right: 0.5em; animation: bl 1.4s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+  .load { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: none; }
+  .viewer.needs-load .load { display: inline-flex; }
+  .hint { position: absolute; left: 0.75rem; top: 0.75rem; color: #e6ded6; font-family: var(--font-mono); font-size: 11px; background: rgb(0 0 0 / 0.5); padding: 0.35rem 0.6rem; border-radius: 999px; }
+  .viewer[data-mode='top'] .hint, .viewer[data-mode='pov'] .hint { display: none; }
+  .bar { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+  .seg { display: flex; gap: 0.4rem; }
+  .chip { height: 2.5rem; padding-inline: 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); font-family: var(--font-heading); font-weight: 600; font-size: 0.9375rem; transition: background-color 0.3s, color 0.3s; }
+  .chip:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .chip.on { background: var(--color-ink); color: var(--color-paper); }
+  .note { margin-top: 1rem; font-size: 0.875rem; color: var(--color-ink-2); }
+  .side { display: grid; gap: 1.5rem; align-content: start; }
+  .cams { display: grid; gap: 0.5rem; }
+  .cam { display: grid; grid-template-columns: 4rem 1fr auto; align-items: center; text-align: left; padding: 0.75rem 1rem; border-radius: 0.75rem; box-shadow: inset 0 0 0 1px var(--color-line); transition: background-color 0.3s, box-shadow 0.3s; }
+  .cam:hover { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .cam.on { background: var(--color-red); color: var(--color-paper); box-shadow: none; }
+  .cam .id, .cam .fl, .mono-s { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-2); }
+  .cam.on .id, .cam.on .fl { color: var(--color-paper); }
+  .detail :global(.op) { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-2); }
+  .detail :global(h3) { font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0.35rem 0 0.5rem; }
+  .detail :global(p) { color: var(--color-ink-2); font-size: 0.9375rem; line-height: 1.4; }
+  .detail :global(dl) { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.9rem; margin-top: 0.9rem; font-size: 0.875rem; }
+  .detail :global(dt) { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--color-ink-2); padding-top: 0.2rem; }
+  .lrow { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .lrow :global(button) { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.7rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); }
+  .lrow :global(button.on) { background: var(--color-ink); color: var(--color-paper); }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .cams { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<script>
+  import type { Camera, Venue } from '../data/camera-plan';
+  import { hfov, vfovDeg } from '../lib/geometry';
+
+  type Mode = 'orbit' | 'pov' | 'top';
+  const dataEl = document.getElementById('cp-data');
+  const viewer = document.getElementById('viewer') as HTMLElement | null;
+
+  if (dataEl && viewer) {
+    const { venue, cameras, labels: L } = JSON.parse(dataEl.textContent!) as { venue: Venue; cameras: Camera[]; labels: Record<string, string> };
+    const canvas = document.getElementById('cp-canvas') as HTMLCanvasElement;
+    const detail = document.getElementById('cp-detail')!;
+    const lensRow = document.getElementById('cp-lenses')!;
+    const small = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+    let selected = cameras[0].id;
+    let mode: Mode = small ? 'top' : 'orbit';
+    let three: Awaited<ReturnType<typeof import('../scripts/camera3d').init>> | null = null;
+    let loading = false;
+    const cam = (id: number) => cameras.find((c) => c.id === id)!;
+
+    const S = 34, P = 56, Ln = venue.length, W = venue.width;
+    const X = (x: number) => P + (x + Ln / 2) * S, Y = (z: number) => P + (z + W / 2) * S;
+    const conePath = (c: Camera) => {
+      const p = [c.pos[0], c.pos[2]], tg = [c.target[0], c.target[2]];
+      const a = Math.atan2(tg[1] - p[1], tg[0] - p[0]), d = c.roaming ? 5 : Math.hypot(tg[0] - p[0], tg[1] - p[1]), h = hfov(c.lens) / 2;
+      const q = (ang: number) => `${X(p[0] + d * Math.cos(ang))} ${Y(p[1] + d * Math.sin(ang))}`;
+      return `M${X(p[0])} ${Y(p[1])} L${q(a - h)} L${q(a + h)} Z`;
+    };
+
+    function render() {
+      const c = cam(selected);
+      document.querySelectorAll<HTMLElement>('.cam[data-cam]').forEach((b) => b.classList.toggle('on', Number(b.dataset.cam) === selected));
+      document.querySelectorAll<HTMLElement>('[data-fl]').forEach((el) => (el.textContent = cam(Number(el.dataset.fl)).lens + 'mm'));
+      document.querySelectorAll<SVGElement>('.fp-cone, .fp-cam').forEach((el) => el.classList.toggle('on', Number(el.dataset.cam) === selected));
+      document.querySelector<SVGPathElement>(`.fp-cone[data-cam="${selected}"]`)?.setAttribute('d', conePath(c));
+      const dist = Math.hypot(c.pos[0] - c.target[0], c.pos[1] - c.target[1], c.pos[2] - c.target[2]);
+      const frame = 2 * dist * Math.tan((vfovDeg(c.lens) * Math.PI) / 360);
+      detail.innerHTML = `<span class="op">CAM ${c.id} · ${c.op}</span><h3>${c.role}</h3><p>${c.why}</p><dl><dt>${L.body}</dt><dd>${c.body}</dd><dt>${L.lens}</dt><dd>${c.lens}mm, ${c.glass}</dd><dt>${L.distance}</dt><dd>${dist.toFixed(1)} ${L.toSubject}</dd><dt>${L.frame}</dt><dd>${frame.toFixed(1)} ${L.tall}</dd></dl>`;
+      lensRow.innerHTML = '';
+      c.lenses.forEach((f) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = f + 'mm'; b.className = f === c.lens ? 'on' : '';
+        b.addEventListener('click', () => { c.lens = f; render(); three?.update(); });
+        lensRow.appendChild(b);
+      });
+      document.getElementById('hud-cam')!.textContent = `CAM ${c.id} · ${c.role}`;
+      document.getElementById('hud-body')!.textContent = c.body;
+      document.getElementById('hud-lens')!.textContent = `${c.lens}mm · ${c.glass}`;
+    }
+
+    function setMode(m: Mode) {
+      if ((m === 'orbit' || m === 'pov') && !three) { mode = m; ensure3D(true); }
+      mode = m;
+      viewer!.dataset.mode = m;
+      document.querySelectorAll<HTMLElement>('button[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+      three?.setMode(m === 'top' ? 'orbit' : m);
+    }
+    function select(id: number) { selected = id; render(); three?.select(id); }
+
+    async function ensure3D(force = false) {
+      if (three || loading) return;
+      if (small && !force) { viewer!.classList.add('needs-load'); return; }
+      loading = true;
+      viewer!.classList.remove('needs-load');
+      try {
+        const mod = await import('../scripts/camera3d');
+        three = await mod.init(canvas, venue, cameras, { onPick: select, onLens: () => render() });
+        three.select(selected);
+        three.setMode(mode === 'top' ? 'orbit' : mode);
+      } catch (e) {
+        console.warn('3D unavailable', e);
+        setMode('top');
+      }
+      loading = false;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.cam[data-cam]').forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.cam))));
+    document.querySelectorAll<HTMLButtonElement>('button[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
+    document.querySelectorAll<HTMLButtonElement>('button[data-room]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll<HTMLElement>('button[data-room]').forEach((x) => x.classList.toggle('on', x === b));
+      three?.setFull(b.dataset.room === 'full');
+    }));
+    document.querySelectorAll<SVGGElement>('.fp-cam').forEach((g) => g.addEventListener('click', () => select(Number(g.dataset.cam))));
+    document.getElementById('cp-load')!.addEventListener('click', () => { ensure3D(true); setMode('orbit'); });
+
+    render();
+    viewer.dataset.mode = mode;
+    document.querySelectorAll<HTMLElement>('button[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    if (small) viewer.classList.add('needs-load');
+    new IntersectionObserver((en, obs) => { if (en[0].isIntersecting) { ensure3D(); obs.disconnect(); } }, { rootMargin: '600px' }).observe(viewer);
+  }
+</script>

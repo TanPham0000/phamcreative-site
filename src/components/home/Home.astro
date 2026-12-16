@@ -1,0 +1,182 @@
+---
+// Home: full-screen photo, clients, the work stacked one per screen, the
+// services as editorial rows, how it works, the crew, questions, closing call.
+import { Image } from 'astro:assets';
+import Hero from './Hero.astro';
+import Clients from './Clients.astro';
+import ProjectList from './ProjectList.astro';
+import WorkPanel from '../WorkPanel.astro';
+import Faq from '../Faq.astro';
+import CloseCta from '../CloseCta.astro';
+import { getProjects } from '../../lib/projects';
+import { process, faq, contact, cta } from '../../data/site';
+import { servicePages } from '../../data/services';
+import { serviceNames } from '../../data/service-names';
+import { team } from '../../data/team';
+import p1 from '../../assets/process/01-call.jpg';
+import p2 from '../../assets/process/02-plan.jpg';
+import p3 from '../../assets/process/03-show-day.jpg';
+import p4 from '../../assets/process/04-same-day.jpg';
+import p5 from '../../assets/process/05-delivery.jpg';
+import { localize, type Lang } from '../../i18n';
+import { serviceImage, srcProps } from '../../lib/service-image';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const projects = await getProjects();
+// Horizon is the hero photo, so it stays out of the work stack below it.
+const featured = projects.filter((p) => p.featured && p.slug !== 'horizon-2026').slice(0, 4);
+const processImgs = [p1, p2, p3, p4, p5];
+const crew = team.filter((m) => m.crew);
+const partners = team.filter((m) => !m.crew);
+// Travel has its own page but stays off the home bands, which are about events.
+const rows = servicePages.filter((s) => !['travel', 'image-bank'].includes(s.slug)).map((s) => ({ s, img: serviceImage(s, projects), line: s.intro[lang].split('. ')[0] + '.' }));
+
+const t = {
+  work: { en: 'Selected projects', nl: 'Uitgelichte projecten' },
+  workSub: { en: 'Trade fairs, conferences and brand events, shot for the teams behind them.', nl: 'Beurzen, congressen en brand events, gemaakt voor de teams erachter.' },
+  allWork: { en: 'All projects', nl: 'Alle projecten' },
+  services: { en: 'What we do', nl: 'Wat we doen' },
+  allServices: { en: 'All services', nl: 'Alle diensten' },
+  process: { en: 'How it works', nl: 'Hoe het werkt' },
+  crew: { en: 'The crew', nl: 'De crew' },
+  crewText: { en: 'Photographers, filmmakers and editors based in and around Amsterdam.', nl: 'Fotografen, filmmakers en editors uit Amsterdam en omgeving.' },
+  about: { en: 'Meet the crew', nl: 'Maak kennis' },
+  partners: { en: 'Partners', nl: 'Partners' },
+  faq: { en: 'Questions', nl: 'Vragen' },
+};
+---
+
+<Hero lang={lang} />
+<Clients lang={lang} />
+
+<section id="work" aria-labelledby="work-h" class="pt-[var(--section)]">
+  <div class="wrap sec-head pb-8">
+    <h2 id="work-h" class="text-h1" data-split>{t.work[lang]}</h2>
+  </div>
+  <div>
+    {featured.map((p, i) => <WorkPanel project={p} lang={lang} index={i} total={featured.length} />)}
+  </div>
+</section>
+
+<ProjectList lang={lang} />
+
+<section class="py-[var(--section)]" aria-labelledby="services-h">
+  <div class="wrap sec-head pb-8">
+    <h2 id="services-h" class="text-h1" data-split>{t.services[lang]}</h2>
+  </div>
+  <ul class="bands">
+    {rows.map(({ s, img, line }, i) => (
+      <li>
+        <a href={localize(s.path, lang)} class="band grain group" data-cursor="view">
+          <div class="band-media" aria-hidden="true">
+            <Image {...srcProps(img.src)} alt=""  widths={[640, 960, 1280, 1920, 2400]} sizes="100vw" loading={i < 2 ? 'eager' : 'lazy'} class="fill" data-parallax="10" />
+          </div>
+          <div class="band-shade" aria-hidden="true"></div>
+          <div class="band-text">
+            <h3 class="text-h1">{serviceNames[s.slug][lang]}</h3>
+            <p class="band-line max-w-[44ch] text-paper/85">{line}</p>
+          </div>
+          <span class="band-go" aria-hidden="true"><span class="ico-arrow"></span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class="process" aria-labelledby="process-h" data-hscroll>
+  <div class="wrap pb-8">
+    <h2 id="process-h" class="text-h1" data-split>{t.process[lang]}</h2>
+  </div>
+  <div class="track-wrap">
+    <ol class="track" data-hscroll-track>
+      {process.map((step, i) => (
+        <li class="step">
+          <div class="step-media">
+            <Image src={processImgs[i]} alt="" widths={[480, 720, 960]} sizes="(min-width: 1024px) 34vw, 86vw" class="fill" />
+          </div>
+          <div class="step-body">
+            <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="text-h2">{step.title[lang]}</h3>
+              <p class="mt-1 font-heading font-semibold text-red-deep">{step.time[lang]}</p>
+              <p class="mt-4 max-w-[36ch] text-ink-2">{step.text[lang]}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="wrap py-[var(--section)]" aria-labelledby="crew-h">
+  <div class="sec-head">
+    <h2 id="crew-h" class="text-h1" data-split>{t.crew[lang]}</h2>
+    <p data-reveal>{t.crewText[lang]}</p>
+  </div>
+  <ul class="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+    {crew.map((m) => (
+      <li data-reveal>
+        <div class="overflow-hidden" data-photo>
+          <Image src={m.photo} alt={m.name} widths={[240, 400, 560]} sizes="(min-width:1024px) 19vw, (min-width:640px) 33vw, 50vw"
+            class="aspect-[4/5] w-full object-cover" data-parallax="4" />
+        </div>
+        <p class="mt-3 font-heading font-semibold leading-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.role[lang]}</p>
+      </li>
+    ))}
+  </ul>
+  <h3 class="mt-20 text-h2" data-split>{t.partners[lang]}</h3>
+  <ul class="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+    {partners.map((m) => (
+      <li data-reveal>
+        <div class="overflow-hidden" data-photo>
+          <Image src={m.photo} alt={m.name} widths={[240, 400, 560]} sizes="(min-width:1024px) 19vw, (min-width:640px) 33vw, 50vw"
+            class="aspect-[4/5] w-full object-cover" data-parallax="4" />
+        </div>
+        <p class="mt-3 font-heading font-semibold leading-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.url ? <a href={m.url} target="_blank" rel="noopener" class="link">{m.company}</a> : m.company}, {m.role[lang].toLowerCase()}</p>
+        {m.logo && (m.url
+          ? <a href={m.url} target="_blank" rel="noopener" class="partner-logo mt-3 inline-block" aria-label={`${m.company} website`}><Image src={m.logo} alt={m.company ?? ''} height={40} class="h-7 w-auto max-w-[8rem] object-contain brightness-0" /></a>
+          : <Image src={m.logo} alt={m.company ?? ''} height={40} class="mt-3 h-7 w-auto max-w-[8rem] object-contain brightness-0" />)}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<Faq items={faq} lang={lang} />
+
+<CloseCta />
+
+<style>
+  .bands { display: grid; gap: var(--gap-photo); padding-inline: var(--gap-photo); }
+  .band { position: relative; display: block; height: clamp(22rem, 62vh, 44rem); overflow: hidden; color: var(--color-paper); isolation: isolate; }
+  .band-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+  .band-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgb(34 28 24 / 0.75), rgb(34 28 24 / 0.25) 55%, rgb(34 28 24 / 0.05)); transition: background-color 0.8s var(--ease-out-expo); }
+  .band:hover .band-shade { background-color: rgb(34 28 24 / 0.18); }
+  .band-text { position: absolute; left: 0; top: 50%; translate: 0 -50%; padding: clamp(1.25rem, 3vw, 2.75rem); }
+  .band-line { margin-top: 0.75rem; opacity: 0; transform: translateY(12px); transition: opacity 0.6s var(--ease-out-expo), transform 0.8s var(--ease-out-expo); }
+  .band:hover .band-line, .band:focus-visible .band-line { opacity: 1; transform: none; }
+  @media (hover: none) { .band-line { opacity: 1; transform: none; } }
+  .band-go { position: absolute; right: clamp(1.25rem, 3vw, 2.75rem); top: 50%; margin-top: -1.75rem; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 999px; background: rgb(250 247 245 / 0.18); box-shadow: inset 0 0 0 1px rgb(250 247 245 / 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--color-paper); transition: background-color 0.5s var(--ease-out-expo), color 0.5s var(--ease-out-expo), transform 0.7s var(--ease-out-expo); }
+  .band-go .ico-arrow { width: 1.1rem; height: 1.1rem; transition: transform 0.6s var(--ease-out-expo); }
+  .band:hover .band-go { background: var(--color-red); box-shadow: none; transform: scale(1.08); }
+  .band:hover .band-go .ico-arrow { transform: translateX(2px); }
+
+  /* Pinned: the steps sit in the middle of the screen, images kept short so the text stays in view. */
+  .process { overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav-h) + 1rem) 2rem; }
+  .track-wrap { overflow: hidden; }
+  .track { display: flex; gap: clamp(0.75rem, 1.5vw, 1.25rem); padding-inline: var(--gutter); width: max-content; }
+  .step { width: clamp(18rem, 34vw, 34rem); display: grid; gap: 1.25rem; }
+  .step-media { position: relative; height: clamp(11rem, 36svh, 22rem); overflow: hidden; }
+  .step-body { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; }
+  .step-n { font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 3vw, 5.5rem); line-height: 0.85; letter-spacing: -0.06em; color: var(--color-ink); }
+  @media (max-width: 767px) {
+    .track { width: auto; flex-direction: column; }
+    .step { width: 100%; }
+  }
+  .thumb { opacity: 0; transform: translateY(8px) scale(0.96); transition: opacity 0.6s var(--ease-out-expo), transform 0.8s var(--ease-out-expo); }
+  .svc:hover .thumb, .svc:focus-visible .thumb { opacity: 1; transform: none; }
+  :root { interpolate-size: allow-keywords; }
+</style>

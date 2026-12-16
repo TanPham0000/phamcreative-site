@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import CloseCta from './CloseCta.astro';
+import { getProjects } from '../lib/projects';
+import { localize, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const projects = await getProjects();
+
+const t = {
+  h1: { en: 'Projects', nl: 'Projecten' },
+};
+---
+
+<section class="wrap pt-[calc(var(--nav-h)+4rem)] pb-[var(--section)]">
+  <div class="sec-head">
+    <h1 class="text-display" data-split>{t.h1[lang]}</h1>
+  </div>
+
+  <ul class="work">
+    {projects.map((p, i) => {
+      // First project runs full width; a last one without a partner does too.
+      const wide = i === 0 || (i === projects.length - 1 && (projects.length - 1) % 2 === 1);
+      return (
+        <li class:list={[wide && 'wide']}>
+          <a href={localize(`/projects/${p.slug}`, lang)} class="group block" data-cursor="view">
+            <div class="frame overflow-hidden bg-paper-3" data-photo>
+              <Image
+                src={p.cover.src}
+                alt={p.cover.alt}
+                widths={wide ? [960, 1440, 1920, 2400] : [480, 720, 960, 1280]}
+                sizes={wide ? '96vw' : '(min-width: 768px) 48vw, 92vw'}
+                loading={i < 3 ? 'eager' : 'lazy'}
+                class="fill transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="cap">
+              <div class="min-w-0">
+                <h2 class="font-heading text-h3"><span class="ttl">{p[lang].title}</span></h2>
+                <p class="mt-2 max-w-[52ch] text-ink-2">{p[lang].description}</p>
+              </div>
+              <p class="tag-mono shrink-0 text-ink-3">{[p.category, p.year].filter(Boolean).join(' · ')}</p>
+            </div>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<CloseCta />
+
+<style>
+  .work { margin-top: 2.5rem; display: grid; column-gap: clamp(1rem, 2vw, 1.75rem); row-gap: clamp(3rem, 5vw, 4.5rem); }
+  .frame { position: relative; aspect-ratio: 4 / 3; }
+  .wide .frame { aspect-ratio: 16 / 9; }
+  .cap { margin-top: 1.1rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+  .ttl { background: linear-gradient(var(--color-red), var(--color-red)) 0 100% / 0 2px no-repeat; transition: background-size 0.6s var(--ease-out-expo); }
+  .group:hover .ttl { background-size: 100% 2px; }
+  @media (min-width: 768px) {
+    .work { grid-template-columns: 1fr 1fr; }
+    .wide { grid-column: 1 / -1; }
+    .wide .frame { aspect-ratio: 21 / 9; }
+  }
+  @media (max-width: 767px) { .cap { flex-direction: column; gap: 0.5rem; } }
+</style>

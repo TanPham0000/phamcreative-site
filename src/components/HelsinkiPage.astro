@@ -1,0 +1,106 @@
+---
+// /helsinki: Slush Week 2026 recap. Content in src/data/helsinki.ts, photos in
+// src/assets/helsinki/ (sorted by name, the first is the hero). Sections
+// without content stay hidden, so the page grows as material comes in.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../i18n';
+import { helsinki as h } from '../data/helsinki';
+import YouTube from './YouTube.astro';
+import CloseCta from './CloseCta.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/helsinki/*.{jpg,jpeg,png,webp}', { eager: true });
+const photos = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([, m]) => m.default);
+const [hero, ...gallery] = photos;
+
+const t = {
+  source: { en: 'Source', nl: 'Bron' },
+  films: { en: 'The films', nl: 'De films' },
+  photos: { en: 'The week in photos', nl: 'De week in foto’s' },
+  alt: { en: 'Slush 2026 in Helsinki', nl: 'Slush 2026 in Helsinki' },
+  credit: {
+    en: 'An independent crew from Amsterdam. Slush figures are their own published numbers.',
+    nl: 'Een onafhankelijke crew uit Amsterdam. De cijfers van Slush zijn hun eigen gepubliceerde cijfers.',
+  },
+};
+---
+
+{hero ? (
+  <section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+    <div class="absolute inset-0 -z-10" data-hero-media>
+      <Image src={hero} alt={t.alt[lang]} widths={[960, 1440, 1920, 2400]} sizes="100vw" class="fill" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="wrap pb-[clamp(3rem,8vw,6rem)]">
+      <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {h.tag[lang]} ]</p>
+      <h1 class="text-display max-w-[14ch]" data-split>{h.h1[lang]}</h1>
+      <p class="mt-6 max-w-[38ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{h.sub[lang]}</p>
+    </div>
+  </section>
+) : (
+  <section class="wrap pt-[clamp(8rem,18vw,13rem)] pb-[var(--section)]">
+    <p class="tag-mono mb-6 text-ink-2">[ {h.tag[lang]} ]</p>
+    <h1 class="text-display max-w-[14ch]" data-split>{h.h1[lang]}</h1>
+    <p class="mt-6 max-w-[38ch] text-lead text-ink-2" data-reveal>{h.sub[lang]}</p>
+  </section>
+)}
+
+<section class="wrap py-[var(--section)]" aria-labelledby="hel-stats">
+  <h2 id="hel-stats" class="sr-only">Slush 2026 {lang === 'nl' ? 'in cijfers' : 'in numbers'}</h2>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-ink/15 pt-8 md:grid-cols-4">
+    {h.stats.map((s) => (
+      <div data-reveal>
+        <dt class="sr-only">{s.label[lang]}</dt>
+        <dd class="text-[clamp(2.25rem,1.25rem+3.2vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-red tabular-nums">{s.n}</dd>
+        <dd class="mt-2 text-ink-2" aria-hidden="true">{s.label[lang]}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="mt-8 max-w-[60ch] text-sm text-ink-3">
+    {h.statsNote[lang]} {t.source[lang]}: <a href={h.statsSource} class="link" target="_blank" rel="noopener">slush.org</a>
+  </p>
+</section>
+
+<section class="wrap pb-[var(--section)]">
+  <div class="sec-head">
+    <h2 class="text-h2" data-split>{h.crew.h[lang]}</h2>
+    <p>{h.crew.p[lang]}</p>
+  </div>
+</section>
+
+{h.videos.length > 0 && (
+  <section class="wrap pb-[var(--section)]" aria-labelledby="hel-films">
+    <h2 id="hel-films" class="text-h2 mb-8" data-split>{t.films[lang]}</h2>
+    <div class="grid gap-[var(--gap-photo,2px)] md:grid-cols-2">
+      {h.videos.map((v) => <YouTube url={v.url} title={v.title} />)}
+    </div>
+  </section>
+)}
+
+{gallery.length > 0 && (
+  <section class="pb-[var(--section)]" aria-labelledby="hel-photos">
+    <h2 id="hel-photos" class="wrap text-h2 mb-8" data-split>{t.photos[lang]}</h2>
+    <div class="grid grid-cols-2 gap-[var(--gap-photo,2px)] md:grid-cols-3">
+      {gallery.map((p, i) => (
+        <Image src={p} alt={`${t.alt[lang]}, ${i + 2}`} widths={[480, 800, 1200]} sizes="(min-width: 768px) 33vw, 50vw" class="aspect-[4/5] h-full w-full object-cover" data-reveal />
+      ))}
+    </div>
+  </section>
+)}
+
+{h.experiment.result && (
+  <section class="wrap pb-[var(--section)]">
+    <div class="sec-head">
+      <h2 class="text-h2" data-split>{h.experiment.h[lang]}</h2>
+      <p>{h.experiment.idea[lang]}</p>
+      <p class="mt-4 text-lead text-ink">{h.experiment.result[lang]}</p>
+    </div>
+  </section>
+)}
+
+<p class="wrap pb-12 text-sm text-ink-3">{t.credit[lang]}</p>
+
+<CloseCta />

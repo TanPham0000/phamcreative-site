@@ -1,0 +1,97 @@
+{
+  "slug": "sunrock-x-welkoop",
+  "draft": false,
+  "order": 5,
+  "featured": true,
+  "year": "2026",
+  "client": "Sunrock",
+  "category": "Photography",
+  "credits": "Tân Pham",
+  "next": "agrigento-exhibition",
+  "externalLink": null,
+  "cover": {
+    "src": "../../assets/projects/sunrock-x-welkoop/cover-5xNG8ue0SQMUOWYY7Ymw0hRvak.jpg",
+    "alt": "Sunrock engineer in hi-vis walking across the rooftop solar array at Welkoop's warehouse in Apeldoorn"
+  },
+  "gallery": [
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/01-Ym7rI1uIXfkUa9FLpuzsIXNv5Y.jpg",
+      "alt": "Wide view of the rooftop solar array on Welkoop's logistics warehouse in Apeldoorn"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/02-XDwpQYQUS5BVIAu49gigFs0d0U.jpg",
+      "alt": "Rooftop solar panels stretching to the horizon under a clear blue sky"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/03-PFTAptLmJlZ0SfGFBsthOMwi9Uc.jpg",
+      "alt": "Sunrock engineer in a hard hat looking out across the rooftop solar installation"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/04-J6WOnz6HrwlYRpbl547HqNidA.jpg",
+      "alt": "Sunrock engineer pointing across the rooftop solar array during an inspection"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/05-KdNDNIjrjuulo0KgH9S0NWSEQ.jpg",
+      "alt": "Close-up of solar panel rows on the warehouse roof"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/06-3p45I1HyDAhOidfJCL6LLoV63Y.jpg",
+      "alt": "Two Sunrock engineers walking the roof beside the solar array in bright sunlight"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/07-28JEMVvQEOFqV8FEgLmldrzj2U.jpg",
+      "alt": "Two Sunrock engineers in hi-vis walking between rows of rooftop solar panels"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/08-9YV8Fjhx9vX1490kzP8yPxWKys.jpg",
+      "alt": "Engineers working at the far edge of the rooftop solar installation"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/09-S2UYglsCIIgjW2Nt4ROYJOmv9qk.jpg",
+      "alt": "Exterior of the Welkoop logistics warehouse with loading bays and delivery trucks"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/10-FNBbCrsF2XWAk8detJVAeHODYI.jpg",
+      "alt": "Two Sunrock engineers inspecting electrical equipment on site"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/11-5cCuWASbDRrxB01r8tZxE79zE.jpg",
+      "alt": "Detail of a Sunrock branded hi-vis jacket on site"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/12-9SnDfRbfPSXdQ2Esn6Gn5V92I.jpg",
+      "alt": "Sunrock engineer photographed from behind in front of the Welkoop signage"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/13-pupkrgNmhjtGIeEhU8q6EBDQ0pI.jpg",
+      "alt": "Wildflower verge in front of the Welkoop distribution centre"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/14-IfRWPg9gDSzbIhNiOBL1eeV9K4.jpg",
+      "alt": "Electric vehicle charging at a station beside the warehouse grounds"
+    },
+    {
+      "src": "../../assets/projects/sunrock-x-welkoop/15-e67BydQQPZ0Hxaoh45mPhtHAKvQ.jpg",
+      "alt": "EV charging point among greenery at the Welkoop site"
+    }
+  ],
+  "videos": [],
+  "en": {
+    "title": "Sunrock x Welkoop",
+    "description": "Documenting the battery storage and solar installation at Welkoop’s logistics warehouse in Apeldoorn.",
+    "challenge": "Renewable infrastructure is hard to photograph well: it is large, technical, and largely static. At Welkoop's logistics warehouse in Apeldoorn, the challenge was to make a battery storage and rooftop solar installation read as something engineered and deliberate, rather than as equipment on a roof.",
+    "approach": "For Sunrock, we documented the new battery storage and solar installation at Welkoop’s logistics warehouse in Apeldoorn through photography that showcases the infrastructure behind large-scale renewable energy solutions.",
+    "results": ""
+  },
+  "nl": {
+    "title": "Sunrock x Welkoop",
+    "description": "Documentatie van de batterijopslag en zonne-installatie bij het logistieke magazijn van Welkoop in Apeldoorn.",
+    "challenge": "Hernieuwbare infrastructuur is moeilijk goed te fotograferen: ze is groot, technisch en grotendeels statisch. Bij het logistieke magazijn van Welkoop in Apeldoorn was de uitdaging om een batterijopslag en een zonne-installatie op het dak te laten zien als doordacht ontwerp, en niet als apparatuur op een dak.",
+    "approach": "Voor Sunrock hebben we de nieuwe batterijopslag en zonne-installatie bij het logistieke magazijn van Welkoop in Apeldoorn vastgelegd met fotografie die de infrastructuur achter grootschalige oplossingen voor hernieuwbare energie in beeld brengt.",
+    "results": ""
+  },
+  "seo": {
+    "title": "Sunrock x Welkoop - PHAM. Creative",
+    "description": "Documenting the battery storage and solar installation at Welkoop’s logistics warehouse in Apeldoorn."
+  }
+}

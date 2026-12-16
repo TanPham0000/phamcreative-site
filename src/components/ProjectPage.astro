@@ -1,0 +1,270 @@
+---
+// Case page: full-screen cover with the title middle left, facts on one
+// hairline, the story in two columns, the production partner with a link
+// to their site, then a photo gallery (2 columns, 3 when there are many
+// photos) that opens in a lightbox. Ends with the next project.
+import { Image, getImage } from 'astro:assets';
+import CloseCta from './CloseCta.astro';
+import WorkPanel from './WorkPanel.astro';
+import YouTube from './YouTube.astro';
+import { getProjects, type Project } from '../lib/projects';
+import { localize, type Lang } from '../i18n';
+
+interface Props { project: Project; lang: Lang }
+const { project: p, lang } = Astro.props;
+const copy = p[lang];
+
+const all = await getProjects();
+const next = all.find((x) => x.slug === p.next && x.slug !== p.slug)
+  ?? all[(all.findIndex((x) => x.slug === p.slug) + 1) % all.length];
+
+const t = {
+  all: { en: 'All projects', nl: 'Alle projecten' },
+  client: { en: 'Client', nl: 'Klant' },
+  year: { en: 'Year', nl: 'Jaar' },
+  service: { en: 'Service', nl: 'Dienst' },
+  credits: { en: 'Credits', nl: 'Credits' },
+  brief: { en: 'The brief', nl: 'De vraag' },
+  approach: { en: 'How we shot it', nl: 'Hoe we het aanpakten' },
+  results: { en: 'What it delivered', nl: 'Wat het opleverde' },
+  next: { en: 'Next project', nl: 'Volgend project' },
+  photos: { en: 'Photos', nl: 'Foto’s' },
+  partnerTag: { en: 'Made together with', nl: 'Gemaakt samen met' },
+  partnerBy: { en: '{role} by {name}. {service} by PHAM. Creative.', nl: '{role} door {name}. {service} door PHAM. Creative.' },
+  partnerGo: { en: 'See more of {name}’s work', nl: 'Bekijk meer werk van {name}' },
+  site: { en: 'Visit the event site', nl: 'Bekijk de eventsite' },
+  close: { en: 'Close', nl: 'Sluiten' },
+  prev: { en: 'Previous photo', nl: 'Vorige foto' },
+  nextPhoto: { en: 'Next photo', nl: 'Volgende foto' },
+};
+const facts: [string, string][] = ([
+  [t.client[lang], p.client],
+  [t.service[lang], p.category],
+  [t.year[lang], p.year],
+  [t.credits[lang], p.credits],
+] as [string, string][]).filter(([, v]) => v);
+const paras = (s: string) => s.split(/\n+/).filter(Boolean);
+const partner = p.partner;
+const fill = (s: string) => s.replace('{role}', partner?.role[lang] ?? '').replace(/\{name\}/g, partner?.name ?? '').replace('{service}', lang === 'nl' ? ({ Photography: 'Fotografie', 'Photo and video': 'Foto en video' } as Record<string, string>)[p.category] ?? p.category : p.category);
+
+// The cover often repeats in the gallery; compare by the hash in the file name.
+const hash = (src: { src: string }) => src.src.split('/').pop()!.split('?')[0].replace(/\.[^.]+$/, '').split('-').pop();
+const seen = new Set([hash(p.cover.src)]);
+const gallery = p.gallery.filter((g) => { const h = hash(g.src); if (seen.has(h)) return false; seen.add(h); return true; });
+// Justified rows: photos in a row share one height and fill the width
+// exactly, so there are no gaps or empty halves. Bigger sets get more per row.
+const ratio = (g: (typeof gallery)[number]) => g.src.width / g.src.height;
+const target = gallery.length > 14 ? 4.2 : 2.9;
+const rows: { g: (typeof gallery)[number]; i: number }[][] = [];
+let row: { g: (typeof gallery)[number]; i: number }[] = [];
+let sum = 0;
+gallery.forEach((g, i) => {
+  row.push({ g, i });
+  sum += ratio(g);
+  if (sum >= target) { rows.push(row); row = []; sum = 0; }
+});
+// A short last row joins the one before it instead of blowing up.
+if (row.length) {
+  if (rows.length && sum < target * 0.6) rows[rows.length - 1].push(...row);
+  else rows.push(row);
+}
+// Large versions for the lightbox.
+const big = await Promise.all(gallery.map((g) => getImage({ src: g.src, width: Math.min(2200, g.src.width), format: 'webp', quality: 80 })));
+---
+
+<article>
+  <header class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+    <div class="absolute inset-0 -z-10" data-hero-media>
+      <Image src={p.cover.src} alt={p.cover.alt} layout="full-width" priority class="fill" />
+    </div>
+    <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="wrap pb-10 md:pb-14">
+      <a href={localize('/projects', lang)} class="link text-sm text-paper/75" data-hero-intro>← {t.all[lang]}</a>
+      <h1 class="mt-5 max-w-[16ch] text-display" data-split>{copy.title}</h1>
+      <p class="mt-6 max-w-[48ch] text-lead !leading-[1.3] text-paper/90" data-hero-intro>{copy.description}</p>
+      <dl class="facts mt-10 grid max-w-[56rem] grid-cols-2 gap-x-6 gap-y-4 border-t border-paper/30 pt-5 md:grid-cols-4" data-hero-intro>
+        {facts.map(([k, v]) => (
+          <div>
+            <dt class="text-sm text-paper/65">{k}</dt>
+            <dd class="mt-1 font-heading font-semibold tracking-tight">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </header>
+
+  <section class="wrap py-[var(--section)]">
+    {(copy.challenge || copy.approach || copy.results) && (
+      <div class:list={['story', copy.results && 'with-results']}>
+        {copy.challenge && (
+          <div data-reveal>
+            <h2 class="story-h">{t.brief[lang]}</h2>
+            {paras(copy.challenge).map((x) => <p class="mt-3 text-ink-2">{x}</p>)}
+          </div>
+        )}
+        {copy.approach && (
+          <div data-reveal>
+            <h2 class="story-h">{t.approach[lang]}</h2>
+            {paras(copy.approach).map((x) => <p class="mt-3 text-ink-2">{x}</p>)}
+          </div>
+        )}
+        {copy.results && (
+          <aside class="self-start rounded-lg bg-red p-[clamp(1.5rem,2.5vw,2rem)] text-paper" data-reveal>
+            <h2 class="text-h3">{t.results[lang]}</h2>
+            <div class="results mt-4 text-paper" set:html={copy.results.replace(/(?<![\w<\/="'#.-])(\d[\d.,]*\+?(?:\s?(?:%|k|views|weergaven))?)/g, '<strong>$1</strong>')} />
+          </aside>
+        )}
+      </div>
+    )}
+
+    {(partner || p.externalLink) && (
+      <div class="mt-[clamp(3rem,6vw,5rem)] grid gap-4 md:grid-cols-2">
+        {partner && (
+          <a href={partner.url} target="_blank" rel="noopener" class="partner group" data-reveal>
+            <span class="tag-mono text-ink-3">[ {t.partnerTag[lang]} ]</span>
+            <span class="partner-name">
+              {partner.logo
+                ? <Image src={partner.logo} alt={partner.name} height={64} class="h-12 w-auto object-contain" />
+                : partner.name}
+            </span>
+            <span class="text-ink-2">{fill(t.partnerBy[lang])}</span>
+            <span class="partner-go">
+              {fill(t.partnerGo[lang])}
+              <span class="go" aria-hidden="true"><span class="ico-arrow"></span></span>
+            </span>
+          </a>
+        )}
+        {p.externalLink && (
+          <a href={p.externalLink} class="btn btn-ghost self-start" target="_blank" rel="noopener">{t.site[lang]} <span class="arrow" aria-hidden="true">↗</span></a>
+        )}
+      </div>
+    )}
+  </section>
+
+  {p.videos.length > 0 && (
+    <section class="wrap grid gap-4 pb-16 md:grid-cols-2">
+      {p.videos.map((v) => <YouTube url={v.url} title={v.title} />)}
+    </section>
+  )}
+
+  {gallery.length > 0 && (
+    <section class="pb-[var(--section)]" aria-label={t.photos[lang]}>
+      <div class="gallery" data-lightbox-group>
+        {rows.map((r) => (
+          <div class="g-row">
+            {r.map(({ g, i }) => (
+              <a href={big[i].src} class="shot" style={`--r:${ratio(g).toFixed(4)}`} data-lightbox={i} data-cursor="view" aria-label={g.alt || `${t.photos[lang]} ${i + 1}`} data-reveal>
+                <Image src={g.src} alt={g.alt} widths={[480, 720, 960, 1280, 1600]} sizes={`(min-width: 640px) ${Math.round(100 / r.length + 10)}vw, 96vw`}
+                  loading={i < 4 ? 'eager' : 'lazy'} class="fill" />
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</article>
+
+<dialog class="lb" data-lb aria-label={t.photos[lang]}>
+  <img class="lb-img" alt="" data-lb-img />
+  <p class="lb-count tag-mono" data-lb-count></p>
+  <button type="button" class="lb-btn lb-close" data-lb-close aria-label={t.close[lang]}>✕</button>
+  <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label={t.prev[lang]}><span class="ico-arrow"></span></button>
+  <button type="button" class="lb-btn lb-next" data-lb-next aria-label={t.nextPhoto[lang]}><span class="ico-arrow"></span></button>
+</dialog>
+
+{next && (
+  <section aria-label={t.next[lang]}>
+    <div class="wrap pb-6"><h2 class="text-h1 font-semibold text-ink" data-split>{t.next[lang]}</h2></div>
+    <WorkPanel project={next} lang={lang} index={0} total={1} />
+  </section>
+)}
+
+<div class="pt-[var(--section)]"><CloseCta /></div>
+
+<style>
+  .results :global(p + p) { margin-top: 0.75rem; }
+  .results :global(strong) { font-family: var(--font-heading); font-weight: 700; }
+
+  .story { display: grid; gap: clamp(2rem, 4vw, 4rem); }
+  @media (min-width: 768px) { .story { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .story.with-results { grid-template-columns: 1fr 1fr minmax(18rem, 0.8fr); } }
+  .story p { max-width: 58ch; }
+  .story-h { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem); line-height: 1.1; letter-spacing: -0.03em; }
+
+  .partner { display: grid; gap: 0.9rem; align-content: start; padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: 0.875rem; background: var(--color-paper-2); transition: background-color 0.4s; }
+  .partner-name { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); line-height: 1; letter-spacing: -0.04em; }
+  .partner-go { margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-heading); font-weight: 600; }
+  .partner .go { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); transition: background-color 0.4s, color 0.4s, transform 0.6s var(--ease-out-expo); }
+  .partner .go .ico-arrow { rotate: -45deg; }
+  .partner:hover { background: var(--color-paper-3); }
+  .partner:hover .go { background: var(--color-red); color: var(--color-paper); box-shadow: none; transform: translate(2px, -2px); }
+
+  /* Justified rows: each photo's width follows its shape (--r = width/height). */
+  .gallery { display: grid; gap: var(--gap-photo); padding-inline: var(--gap-photo); }
+  .g-row { display: flex; gap: var(--gap-photo); }
+  .shot { position: relative; display: block; flex: var(--r) 1 0; aspect-ratio: var(--r); overflow: hidden; background: var(--color-paper-2); }
+  .shot :global(img) { transition: transform 1.2s var(--ease-out-expo); }
+  .shot:hover :global(img) { transform: scale(1.03); }
+  @media (max-width: 639px) {
+    .g-row { display: contents; }
+    .gallery { grid-template-columns: 1fr; }
+  }
+  .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(20 16 14 / 0.96); color: var(--color-paper); }
+  .lb[open] { display: grid; place-items: center; animation: lb-in 0.35s ease; }
+  .lb::backdrop { background: transparent; }
+  @keyframes lb-in { from { opacity: 0; } }
+  .lb-img { max-width: calc(100vw - 8rem); max-height: calc(100dvh - 7rem); object-fit: contain; user-select: none; }
+  .lb-count { position: absolute; left: 1.5rem; top: 1.4rem; color: rgb(250 247 245 / 0.7); }
+  .lb-btn { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(250 247 245 / 0.1); color: var(--color-paper); transition: background-color 0.3s; }
+  .lb-btn:hover { background: var(--color-red); }
+  .lb-close { right: 1.25rem; top: 1rem; font-size: 1rem; }
+  .lb-prev { left: 1.25rem; top: 50%; translate: 0 -50%; }
+  .lb-prev .ico-arrow { rotate: 180deg; }
+  .lb-next { right: 1.25rem; top: 50%; translate: 0 -50%; }
+  @media (max-width: 640px) {
+    .lb-img { max-width: 100vw; }
+    .lb-prev, .lb-next { top: auto; bottom: 1.25rem; translate: none; }
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lb]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]')];
+  if (dlg && links.length) {
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + links.length) % links.length;
+      const thumb = links[i].querySelector('img');
+      img.src = links[i].href;
+      img.alt = thumb?.alt ?? '';
+      count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
+      // Warm up the neighbours so arrows feel instant.
+      [i + 1, i - 1].forEach((k) => { const l = links[(k + links.length) % links.length]; new Image().src = l.href; });
+    };
+    const lenis = () => (window as any).lenis;
+    links.forEach((a, n) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(n);
+      dlg.showModal();
+      lenis()?.stop();
+    }));
+    dlg.addEventListener('close', () => lenis()?.start());
+    dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('[data-lb-next]')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    let x0 = 0;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    });
+  }
+</script>

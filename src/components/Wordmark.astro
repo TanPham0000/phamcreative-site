@@ -1,0 +1,6 @@
+---
+import Svg from './Wordmark.svg';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<Svg class={cls} role="img" aria-label="PHAM." />

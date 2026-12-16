@@ -1,0 +1,73 @@
+{
+  "slug": "tedx-amsterdam",
+  "draft": false,
+  "order": 1,
+  "featured": true,
+  "year": "2026",
+  "client": "",
+  "category": "Photography",
+  "credits": "Tân Pham, Stijn Zwaard",
+  "next": "sunrock-x-welkoop",
+  "externalLink": null,
+  "cover": {
+    "src": "../../assets/projects/tedx-amsterdam/cover-pJRHgAzhVLVR0Igip3yDzOSj4G8.jpg",
+    "alt": "Two speakers on stage in front of the illuminated TEDx Amsterdam letters"
+  },
+  "gallery": [
+    {
+      "src": "../../assets/projects/tedx-amsterdam/01-inmHtwHU0yj2BCzNJQj1ifRq3w.jpg",
+      "alt": "Speaker addressing a seated audience in a bright breakout room at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/02-pNC5BLph8UwWLndTyUdTg6nLo.jpg",
+      "alt": "Attendee in a straw hat writing on a whiteboard covered in sticky notes during a TEDx Amsterdam session"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/03-7ZBMSG3oGc5zeuPI2gxPoAHQU.jpg",
+      "alt": "Attendee laughing during a conversation at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/04-PJEuQ4tCgTWIaJRvw6rgVof17dU.jpg",
+      "alt": "Attendee wearing a name badge laughing while talking with others at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/05-iHr0nBijge22KwMfDB1qB39sE.jpg",
+      "alt": "Two attendees seated on a sofa in conversation at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/06-XuFEnyjdVIgQAp94poyFeAkfzTM.jpg",
+      "alt": "Two attendees laughing over a phone screen at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/07-Wz3ySAvBEquHTTQZ52b2sbVlpBs.jpg",
+      "alt": "Speaker with a microphone addressing the audience in front of the TEDx Amsterdam letters"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/08-hP5bz0XYUVlx4tWBsHWnTpAwSNY.jpg",
+      "alt": "Speaker presenting to a seated audience at TEDx Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/tedx-amsterdam/09-NGgd7rM4dEXkBctq9ij8zzFCQ.jpg",
+      "alt": "Speaker on stage with The Validation on screen behind the TEDx Amsterdam letters"
+    }
+  ],
+  "videos": [],
+  "en": {
+    "title": "TEDx Amsterdam",
+    "description": "Same-day event photography that took TEDx Amsterdam's stage moments straight to the feed.",
+    "challenge": "A TEDx stage produces its best moments in seconds, and their value drops the longer they sit on a card. The challenge was to cover a full day of talks and deliver social-ready frames while the event was still running, without the coverage itself becoming a presence in the room.",
+    "approach": "",
+    "results": "<p>TEDx Amsterdam brings some of the country's sharpest ideas to one stage. The moments that matter happen fast, and they are worth more the sooner they are seen.</p><p>We covered the event as photographers and turned stage moments into ready-to-post social content before the day ended. Speakers and attendees shared it while the room was still full.</p><p>The result: posts carrying our content pulled over 100,000 views across LinkedIn and Instagram, stretching the reach of a single day well beyond the venue.</p>"
+  },
+  "nl": {
+    "title": "TEDx Amsterdam",
+    "description": "Event­fotografie op dezelfde dag, die de mooiste momenten van het TEDx Amsterdam-podium direct op de feed bracht.",
+    "challenge": "Een TEDx-podium levert zijn beste momenten in een paar seconden op, en de waarde ervan neemt af naarmate ze langer op een geheugenkaart blijven staan. De uitdaging was om een volledige dag aan talks vast te leggen en beelden te leveren die direct geschikt zijn voor social media, terwijl het evenement nog bezig was, zonder dat de fotografen zelf in de zaal stoorden.",
+    "approach": "",
+    "results": "<p>TEDx Amsterdam brengt enkele van de scherpste ideeën van het land samen op één podium. De momenten die ertoe doen gebeuren snel, en ze zijn meer waard naarmate ze eerder worden gezien.</p><p>Wij fotografeerden het evenement en maakten van momenten op het podium kant-en-klare content voor social media, nog voordat de dag voorbij was. Sprekers en bezoekers deelden die content terwijl de zaal nog vol zat.</p><p>Het resultaat: berichten met onze content behaalden meer dan 100.000 weergaven op LinkedIn en Instagram, waardoor één dag ver buiten de zaal bereik had.</p>"
+  },
+  "seo": {
+    "title": "TEDx Amsterdam - PHAM. Creative",
+    "description": "Same-day event photography that took TEDx Amsterdam's stage moments straight to the feed."
+  }
+}

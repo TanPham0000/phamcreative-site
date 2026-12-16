@@ -1,0 +1,114 @@
+---
+import { organization, website } from '../lib/schema';
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import BookBar from '../components/BookBar.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { getLang, localize } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  /** Set false on pages that exist in one language only. */
+  translated?: boolean;
+  noindex?: boolean;
+  /** Extra schema.org nodes for this page (see src/lib/schema.ts). */
+  schema?: (Record<string, unknown> | null)[];
+}
+
+const { title, description, image = '/og-default.jpg', translated = true, noindex = false, schema = [] } = Astro.props;
+const lang = getLang(Astro.url);
+const site = Astro.site!;
+// /index and /nl/index come from build.format 'file'; the real addresses are / and /nl.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(path, site).href;
+const alt = {
+  en: new URL(localize(path, 'en'), site).href,
+  nl: new URL(localize(path, 'nl'), site).href,
+};
+const ogImage = new URL(image, site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [organization(lang), website(lang), ...schema.filter(Boolean)],
+};
+---
+
+<!doctype html>
+<html lang={lang === 'nl' ? 'nl-NL' : 'en-GB'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {/* Preview builds (PUBLIC_PREVIEW=1) must never be indexed: they would
+        compete with phamcreative.nl in search. */}
+    {(noindex || import.meta.env.PUBLIC_PREVIEW === '1') && <meta name="robots" content="noindex, nofollow" />}
+    {translated && (
+      <>
+        <link rel="alternate" hreflang="en" href={alt.en} />
+        <link rel="alternate" hreflang="nl" href={alt.nl} />
+        <link rel="alternate" hreflang="x-default" href={alt.en} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'nl' ? 'nl_NL' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#faf7f5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+
+    <Font cssVariable="--font-switzer" preload />
+    <Font cssVariable="--font-vietnam" preload />
+    <Font cssVariable="--font-spacemono" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Arriving through the page wipe: start covered, before first paint.
+      try {
+        if (sessionStorage.getItem('pham-wipe') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('wipe-in');
+          // Safety net: never leave the page covered if scripts fail to load.
+          setTimeout(function () { document.documentElement.classList.remove('wipe-in'); }, 3000);
+        }
+        sessionStorage.removeItem('pham-wipe');
+      } catch (e) {}
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+      {lang === 'nl' ? 'Naar de inhoud' : 'Skip to content'}
+    </a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <BookBar />
+    <CookieBanner />
+
+    <div class="wipe" data-wipe aria-hidden="true"></div>
+    <div class="cursor-frame" data-cursor-frame aria-hidden="true"></div>
+    <div class="cursor" data-cursor-el aria-hidden="true"><span data-cursor-label>View</span></div>
+
+    <script>
+      import '../scripts/motion';
+      import '../scripts/cursor';
+      import '../scripts/wipe';
+      import '../scripts/track';
+      import '../scripts/analytics';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,248 @@
+---
+// Contact: a three-step brief. Step 1 what you need, step 2 the event,
+// step 3 who you are. Steps slide with GSAP. Posts to contact.formEndpoint
+// when set; otherwise opens the visitor's mail app addressed to info@.
+import { Image } from 'astro:assets';
+import { contact, cta } from '../data/site';
+import stage from '../assets/hero/horizon-stage.jpg';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const t = {
+  h1: { en: 'Tell us about your event.', nl: 'Vertel ons over je event.' },
+  sub: { en: 'Three short questions. You get one fixed quote back.', nl: 'Drie korte vragen. Je krijgt één vaste offerte terug.' },
+  or: { en: 'Rather talk?', nl: 'Liever even praten?' },
+  mail: { en: 'Or write to', nl: 'Of mail naar' },
+  step: { en: 'Step', nl: 'Stap' },
+  of: { en: 'of', nl: 'van' },
+  q1: { en: 'What can we help with?', nl: 'Waar kunnen we mee helpen?' },
+  q1sub: { en: 'Pick one or more.', nl: 'Kies er één of meer.' },
+  q2: { en: 'Tell us about the event.', nl: 'Vertel over het event.' },
+  q3: { en: 'Where can we reach you?', nl: 'Waar kunnen we je bereiken?' },
+  event: { en: 'Event name', nl: 'Naam van het event' },
+  when: { en: 'Date or month', nl: 'Datum of maand' },
+  where: { en: 'City or venue', nl: 'Stad of locatie' },
+  days: { en: 'How many days?', nl: 'Hoeveel dagen?' },
+  name: { en: 'Your name', nl: 'Je naam' },
+  company: { en: 'Company', nl: 'Bedrijf' },
+  email: { en: 'Email', nl: 'E-mail' },
+  note: { en: 'Anything else? (optional)', nl: 'Nog iets kwijt? (optioneel)' },
+  next: { en: 'Next', nl: 'Volgende' },
+  back: { en: 'Back', nl: 'Terug' },
+  send: { en: 'Send brief', nl: 'Verstuur briefing' },
+  pick: { en: 'Pick at least one.', nl: 'Kies er minstens één.' },
+  doneH: { en: 'Thank you.', nl: 'Dank je.' },
+  doneP: { en: 'Your brief is in. We reply by email with questions or a quote.', nl: 'Je briefing is binnen. We reageren per mail met vragen of een offerte.' },
+  doneMail: { en: 'Your mail app opened with the brief filled in. Press send there and it reaches us.', nl: 'Je mailprogramma is geopend met de briefing ingevuld. Druk daar op verzenden en hij komt bij ons binnen.' },
+  error: { en: 'That did not go through. Email us at', nl: 'Dat lukte niet. Mail ons op' },
+};
+const needs = {
+  en: ['Event photography', 'Event video', 'Photo and video', 'Event newsroom', 'Multicam talks', 'Monthly content', 'Not sure yet'],
+  nl: ['Eventfotografie', 'Eventvideo', 'Foto en video', 'Event newsroom', 'Multicam talks', 'Maandelijkse content', 'Weet ik nog niet'],
+};
+const days = ['1', '2', '3', '4+'];
+const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via phamcreative.nl';
+---
+
+<section class="wrap pt-[calc(var(--nav-h)+5rem)] pb-[var(--section)]">
+  <div class="grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <h1 class="text-display" data-split>{t.h1[lang]}</h1>
+      <p class="mt-8 max-w-[34ch] text-lead text-ink-2" data-reveal>{t.sub[lang]}</p>
+      <div class="mt-10 space-y-2 text-ink-2" data-reveal>
+        <p>{t.or[lang]} <a href={contact.bookingUrl} class="link text-ink" data-cta="contact" target="_blank" rel="noopener">{cta.book[lang]}</a></p>
+        <p>{t.mail[lang]} <a href={`mailto:${contact.email}`} class="link text-ink" data-cta="contact">{contact.email}</a></p>
+      </div>
+      <figure class="mt-12 hidden overflow-hidden rounded-2xl lg:block" data-reveal>
+        <Image src={stage} alt="" widths={[600, 900]} sizes="38vw" class="aspect-[4/3] w-full object-cover" data-parallax="5" />
+      </figure>
+    </div>
+
+    <div class="lg:col-span-6 lg:col-start-7">
+      <form class="brief" data-brief data-endpoint={contact.formEndpoint} data-to={contact.email} data-subject={subject} novalidate>
+        <div class="progress" aria-hidden="true"><span data-bar></span></div>
+        <p class="mt-4 text-sm text-ink-3" aria-live="polite"><span data-step-label>{t.step[lang]} 1 {t.of[lang]} 3</span></p>
+
+        <fieldset class="step" data-step="1">
+          <legend class="text-h2">{t.q1[lang]}</legend>
+          <p class="mt-2 text-ink-3">{t.q1sub[lang]}</p>
+          <div class="chips mt-8">
+            {needs[lang].map((n) => (
+              <label class="chip"><input type="checkbox" name="need" value={n} /><span>{n}</span></label>
+            ))}
+          </div>
+          <p class="err mt-4 text-sm" data-err role="alert" hidden>{t.pick[lang]}</p>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
+          <legend class="text-h2">{t.q2[lang]}</legend>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <label class="field sm:col-span-2">{t.event[lang]}<input name="event" autocomplete="off" required /></label>
+            <label class="field">{t.when[lang]}<input name="when" autocomplete="off" required /></label>
+            <label class="field">{t.where[lang]}<input name="where" autocomplete="off" required /></label>
+          </div>
+          <p class="mt-6 text-sm text-ink-2">{t.days[lang]}</p>
+          <div class="chips mt-3">
+            {days.map((d, i) => (
+              <label class="chip"><input type="radio" name="days" value={d} checked={i === 0} /><span>{d}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="3" hidden>
+          <legend class="text-h2">{t.q3[lang]}</legend>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <label class="field">{t.name[lang]}<input name="name" autocomplete="name" required /></label>
+            <label class="field">{t.company[lang]}<input name="company" autocomplete="organization" /></label>
+            <label class="field sm:col-span-2">{t.email[lang]}<input name="email" type="email" autocomplete="email" required /></label>
+            <label class="field sm:col-span-2">{t.note[lang]}<textarea name="note" rows="3"></textarea></label>
+          </div>
+        </fieldset>
+
+        <div class="done" data-done role="status" hidden>
+          <h2 class="text-h1">{t.doneH[lang]}</h2>
+          <p class="mt-4 max-w-[40ch] text-lead text-ink-2" data-done-text data-ok={t.doneP[lang]} data-mail={t.doneMail[lang]}></p>
+        </div>
+        <p class="err mt-6" data-fail role="alert" hidden>{t.error[lang]} <a class="link" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+
+        <div class="nav mt-10 flex items-center justify-between gap-4" data-nav-row>
+          <button type="button" class="btn btn-ghost" data-back hidden>{t.back[lang]}</button>
+          <span></span>
+          <button type="button" class="btn btn-primary" data-next>{t.next[lang]} <span class="arrow" aria-hidden="true">→</span></button>
+          <button type="submit" class="btn btn-primary" data-submit hidden data-cta="contact-form">{t.send[lang]} <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .brief { padding: clamp(1.5rem, 3vw, 2.75rem); border-radius: 1.5rem; background: var(--color-paper-2); }
+  .progress { height: 3px; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 33.33%; background: var(--color-ink); border-radius: inherit; transition: width 0.8s var(--ease-out-expo); }
+  .step { border: 0; padding: 0; margin: 1.5rem 0 0; min-width: 0; }
+  .step legend { padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex; align-items: center; height: 2.875rem; padding-inline: 1.15rem; border-radius: 999px;
+    background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-line);
+    font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.01em;
+    transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.4s var(--ease-out-expo);
+  }
+  .chip:hover span { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .chip input:checked + span { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+  .chip input:focus-visible + span { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+  .chip:active span { transform: scale(0.96); }
+  .field { display: grid; gap: 0.45rem; font-size: 0.875rem; color: var(--color-ink-2); }
+  .field input, .field textarea {
+    width: 100%; padding: 0.9rem 1rem; border-radius: 0.875rem; background: var(--color-paper);
+    font-size: 1rem; color: var(--color-ink); border: 1px solid transparent; transition: border-color 0.2s;
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--color-ink); }
+  .field input[aria-invalid='true'] { border-color: #e00000; }
+  .err { color: #b00000; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const form = document.querySelector<HTMLFormElement>('[data-brief]');
+  if (form) {
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const bar = form.querySelector<HTMLElement>('[data-bar]')!;
+    const label = form.querySelector<HTMLElement>('[data-step-label]')!;
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+
+    const valid = (n: number) => {
+      if (n === 0) {
+        const ok = !!form.querySelector('input[name="need"]:checked');
+        err.hidden = ok;
+        return ok;
+      }
+      let ok = true;
+      steps[n].querySelectorAll<HTMLInputElement>('input[required]').forEach((el) => {
+        const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+        el.setAttribute('aria-invalid', String(bad));
+        if (bad && ok) { el.focus(); ok = false; }
+      });
+      return ok;
+    };
+
+    const show = (to: number, dir: 1 | -1) => {
+      const from = steps[i];
+      const target = steps[to];
+      const swap = () => {
+        from.hidden = true;
+        target.hidden = false;
+        i = to;
+        bar.style.width = `${((to + 1) / steps.length) * 100}%`;
+        label.textContent = label.textContent!.replace(/\d/, String(to + 1));
+        back.hidden = to === 0;
+        next.hidden = to === steps.length - 1;
+        submit.hidden = to !== steps.length - 1;
+        target.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
+        if (!reduce) gsap.fromTo(target, { x: 40 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out' });
+      };
+      if (reduce) return swap();
+      gsap.to(from, { x: -40 * dir, autoAlpha: 0, duration: 0.35, ease: 'power2.in', onComplete: swap });
+    };
+
+    next.addEventListener('click', () => { if (valid(i)) show(i + 1, 1); });
+    back.addEventListener('click', () => show(i - 1, -1));
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && i < steps.length - 1) {
+        e.preventDefault();
+        if (valid(i)) show(i + 1, 1);
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!valid(i)) return;
+      const d = new FormData(form);
+      const data = {
+        need: d.getAll('need').join(', '),
+        event: d.get('event'), when: d.get('when'), where: d.get('where'), days: d.get('days'),
+        name: d.get('name'), company: d.get('company'), email: d.get('email'), note: d.get('note'),
+        page: location.pathname,
+      };
+      const doneText = form.querySelector<HTMLElement>('[data-done-text]')!;
+      const finish = (msg: string) => {
+        doneText.textContent = msg;
+        steps.forEach((s) => (s.hidden = true));
+        form.querySelector<HTMLElement>('[data-nav-row]')!.hidden = true;
+        label.parentElement!.hidden = true;
+        bar.style.width = '100%';
+        const done = form.querySelector<HTMLElement>('[data-done]')!;
+        done.hidden = false;
+        if (!reduce) gsap.from(done, { y: 24, autoAlpha: 0, duration: 0.9, ease: 'expo.out' });
+      };
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        submit.disabled = true;
+        try {
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+          if (!r.ok) throw new Error(String(r.status));
+          window.phamTrack?.('brief_sent', { page: location.pathname });
+          finish(doneText.dataset.ok!);
+        } catch {
+          form.querySelector<HTMLElement>('[data-fail]')!.hidden = false;
+          submit.disabled = false;
+        }
+        return;
+      }
+      const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(form.dataset.subject ?? '')}&body=${encodeURIComponent(body)}`;
+      finish(doneText.dataset.mail!);
+    });
+  }
+</script>

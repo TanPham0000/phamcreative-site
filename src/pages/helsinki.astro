@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import HelsinkiPage from '../components/HelsinkiPage.astro';
+import { helsinki } from '../data/helsinki';
+import { breadcrumbs } from '../lib/schema';
+---
+<Base title={helsinki.seo.title.en} description={helsinki.seo.description.en} schema={[breadcrumbs([{ name: 'Slush 2026 recap', path: '/helsinki' }], 'en')]}>
+  <HelsinkiPage lang="en" />
+</Base>

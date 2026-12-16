@@ -1,0 +1,236 @@
+---
+// About, Tân's pick from the five layouts: the Manifesto (option 3) with the
+// polaroids from the Crew strip (option 5). Big title, a pinned manifesto
+// that fills in as you scroll with crew photos drifting past, rolling
+// figures, the crew in black and white turning to colour on hover,
+// partners, polaroids of where you will find us, clients, closing call.
+import { Image } from 'astro:assets';
+import ClientGrid from './ClientGrid.astro';
+import CloseCta from './CloseCta.astro';
+import { team } from '../data/team';
+import type { Lang } from '../i18n';
+import silhouette from '../assets/about/silhouette.jpg';
+import checking from '../assets/about/checking-camera.jpg';
+import intertraffic from '../assets/about/intertraffic-shooting.jpg';
+import rig from '../assets/about/rig.jpg';
+import interview from '../assets/about/interview.jpg';
+import tedx from '../assets/about/tedx-room.jpg';
+import stand from '../assets/about/stand.jpg';
+import hall from '../assets/about/hall.jpg';
+import vTeam from '../assets/about/01-team.jpg';
+import vFilming from '../assets/about/02-filming.jpg';
+import vGroup from '../assets/about/03-group.jpg';
+import vVienna from '../assets/about/04-vienna.jpg';
+import vCamera from '../assets/about/05-camera.jpg';
+import vStefan from '../assets/about/06-stefan.jpg';
+import crewStage from '../assets/bts/01-the-crew-on-the-tedx-amsterdam-stage.jpg';
+import operator from '../assets/bts/02-camera-operator-filming-the-stage.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const crew = team.filter((m) => m.crew);
+const partners = team.filter((m) => !m.crew);
+
+const t = {
+  h1: { en: 'About', nl: 'Over ons' },
+  tag: { en: 'PHAM. Creative, since 2020', nl: 'PHAM. Creative, sinds 2020' },
+  heroAlt: { en: 'The PHAM. crew on the TEDxAmsterdam stage', nl: 'De PHAM. crew op het podium van TEDxAmsterdam' },
+  intro: {
+    en: 'A photo and video studio in Amsterdam. We cover trade fairs, conferences and corporate events across Europe, with content ready the same day.',
+    nl: 'Een foto- en videostudio in Amsterdam. We leggen beurzen, congressen en bedrijfsevents vast in heel Europa, met content dezelfde dag klaar.',
+  },
+  manifesto: {
+    en: 'An event happens once. Everyone who missed it sees it through what we shot.',
+    nl: 'Een event gebeurt één keer. Iedereen die er niet was, ziet het door wat wij vastleggen.',
+  },
+  figs: [
+    { n: '2020', count: 2020, l: { en: 'Founded in Amsterdam', nl: 'Opgericht in Amsterdam' } },
+    { n: '350+', count: 350, l: { en: 'Projects delivered', nl: 'Projecten opgeleverd' } },
+    { n: 'Europe', l: { en: 'Trade fairs and conferences', nl: 'Beurzen en congressen' } },
+    { n: 'Same day', l: { en: 'Delivery on same-day packages', nl: 'Levering bij same-day pakketten' } },
+  ],
+  figEurope: { en: 'Europe', nl: 'Europa' },
+  figSame: { en: 'Same day', nl: 'Zelfde dag' },
+  crewH: { en: 'The crew', nl: 'De crew' },
+  crewP: { en: 'Photographers, filmmakers and editors who know trade fair halls and conference stages.', nl: 'Fotografen, filmmakers en editors die beurshallen en congrespodia kennen.' },
+  partnersH: { en: 'Partners', nl: 'Partners' },
+  vibeH: { en: 'On set and off the clock', nl: 'Op de set en daarna' },
+  vibeSub: { en: 'The people behind the camera, at work and in between jobs.', nl: 'De mensen achter de camera, aan het werk en tussen de klussen door.' },
+  clientsH: { en: 'Who we shoot for', nl: 'Voor wie we werken' },
+  clientsSub: { en: 'Trade fairs, conferences and brands across Europe.', nl: 'Beurzen, congressen en merken in heel Europa.' },
+  whereH: { en: 'Where you will find us.', nl: 'Waar je ons tegenkomt.' },
+  whereP: { en: 'Stands, stages and press rooms at trade fairs and conferences across Europe.', nl: 'Op stands, podia en in persruimtes van beurzen en congressen in heel Europa.' },
+};
+
+// Photos drifting around the manifesto: [image, left %, top %, width rem, speed, over the text]
+const drift = [
+  [operator, 3, 8, 15, 1.2, false], [checking, 80, 5, 11, 0.8, false], [rig, 4, 58, 11, 1, false],
+  [interview, 78, 60, 14, 1.5, false], [tedx, 42, 84, 11, 2.1, true], [silhouette, 18, 82, 8, 0.6, false],
+  [intertraffic, 64, 86, 11, 0.9, false],
+] as const;
+
+// Polaroids: [image, left %, top %, rotation deg, speed]
+const snaps = [
+  [checking, 6, 8, -5, 1.2], [tedx, 72, 6, 4, 0.8], [intertraffic, 4, 58, 3, 1.6],
+  [stand, 70, 58, -4, 1.1], [operator, 40, 76, 2, 1.9], [hall, 38, 2, -2, 0.7],
+] as const;
+---
+
+<section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+  <div class="absolute inset-0 -z-10" data-hero-media>
+    <Image src={crewStage} alt={t.heroAlt[lang]} layout="full-width" priority class="fill" />
+  </div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="wrap pb-10 md:pb-14">
+    <p class="tag-mono mb-4 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+      <h1 class="about-title" data-split>{t.h1[lang]}</h1>
+      <p class="max-w-[40ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{t.intro[lang]}</p>
+    </div>
+  </div>
+</section>
+
+<section class="man" data-manifesto>
+  <div class="man-stage">
+    <p class="man-text" data-manifesto-text>{t.manifesto[lang]}</p>
+    {drift.map(([src, x, y, w, speed, over]) => (
+      <div class:list={['drift', { over }]} data-drift={speed} style={`left:${x}%;top:${y}%;width:${w}rem`} aria-hidden="true">
+        <Image src={src} alt="" widths={[300, 500]} sizes="16rem" class="w-full object-cover aspect-[4/3]" />
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="wrap pb-[var(--section)]">
+  <div class="figs">
+    {t.figs.map((f, i) => (
+      <div class:list={['fig', i === 3 && 'fig-hl']} data-reveal>
+        <span class="text-ink-2">{f.l[lang]}</span>
+        <span class="num" data-count={f.count}>{i === 2 ? t.figEurope[lang] : i === 3 ? t.figSame[lang] : f.n}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="crew-h">
+  <div class="sec-head">
+    <h2 id="crew-h" class="text-display" data-split>{t.crewH[lang]}</h2>
+    <p data-reveal>{t.crewP[lang]}</p>
+  </div>
+  <ul class="crew mt-8">
+    {crew.map((m) => (
+      <li data-reveal>
+        <div class="pic"><Image src={m.photo} alt={m.name} widths={[300, 480, 640]} sizes="(min-width:1024px) 19vw, 45vw" class="aspect-[3/4] w-full object-cover" /></div>
+        <p class="mt-3 font-heading text-lg font-semibold leading-tight tracking-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.role[lang]}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="mt-[var(--section)] text-h1" data-split>{t.partnersH[lang]}</h2>
+  <ul class="crew mt-10">
+    {partners.map((m) => (
+      <li data-reveal>
+        <div class="pic"><Image src={m.photo} alt={m.name} widths={[300, 480, 640]} sizes="(min-width:1024px) 19vw, 45vw" class="aspect-[3/4] w-full object-cover" /></div>
+        <p class="mt-3 font-heading text-lg font-semibold leading-tight tracking-tight">{m.name}</p>
+        <p class="text-sm text-ink-3">{m.role[lang]}{m.url && <>, <a href={m.url} target="_blank" rel="noopener" class="link">{m.company}</a></>}</p>
+        {m.logo && (m.url
+          ? <a href={m.url} target="_blank" rel="noopener" class="partner-logo mt-4 inline-block" aria-label={`${m.company} website`}><Image src={m.logo} alt={m.company ?? ''} height={48} class="h-8 w-auto max-w-[9rem] object-contain brightness-0" /></a>
+          : <Image src={m.logo} alt={m.company ?? ''} height={48} class="mt-4 h-8 w-auto max-w-[9rem] object-contain brightness-0" />)}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class="pb-[var(--section)]" aria-labelledby="vibe-h">
+  <div class="wrap sec-head pb-8">
+    <h2 id="vibe-h" class="text-h1" data-split>{t.vibeH[lang]}</h2>
+    <p data-reveal>{t.vibeSub[lang]}</p>
+  </div>
+  <div class="vibe">
+    {[
+      [vTeam, 'The crew outside the studio in Amsterdam', 'a'],
+      [vFilming, 'Filming a talk on the Intertraffic stage', 'b'],
+      [vCamera, 'A photographer framing a shot', 'c'],
+      [vGroup, 'The whole team together at an event', 'd'],
+      [vVienna, 'On the road in Vienna', 'e'],
+      [vStefan, 'Stefan filming in the hills at dusk', 'f'],
+    ].map(([src, alt, k]) => (
+      <figure class={`v v-${k}`} data-photo>
+        <Image src={src as any} alt={alt as string} widths={[480, 800, 1200, 1600]} sizes="(min-width: 768px) 50vw, 100vw" class="fill" data-parallax="5" />
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section class="where" data-where>
+  <div class="where-text">
+    <h2 class="text-display" data-split>{t.whereH[lang]}</h2>
+    <p class="mt-6 text-lead text-ink-2" data-reveal>{t.whereP[lang]}</p>
+  </div>
+  {snaps.map(([src, x, y, r, speed]) => (
+    <div class="snap" data-drift={speed} style={`left:${x}%;top:${y}%;--r:${r}deg`} aria-hidden="true">
+      <Image src={src} alt="" widths={[300, 480]} sizes="15rem" class="aspect-square w-full object-cover" />
+    </div>
+  ))}
+</section>
+
+<section class="wrap pt-[var(--section)]" aria-labelledby="clients-h">
+  <div class="sec-head pb-8">
+    <h2 id="clients-h" class="text-h1" data-split>{t.clientsH[lang]}</h2>
+    <p data-reveal>{t.clientsSub[lang]}</p>
+  </div>
+  <ClientGrid lang={lang} />
+</section>
+<div class="pt-[var(--section)]"><CloseCta /></div>
+
+<style>
+  .about-title { font-size: clamp(5rem, 2rem + 14vw, 15rem); line-height: 0.85; letter-spacing: -0.06em; }
+
+  .man { position: relative; height: 170svh; }
+  @media (prefers-reduced-motion: reduce) { .man { height: auto; } .man-stage { position: relative; height: 80svh; } }
+  .man-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .man-text {
+    position: relative; z-index: 2; max-width: 22ch; padding-inline: var(--gutter); text-align: center;
+    font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+    line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance;
+  }
+  .drift { position: absolute; z-index: 1; will-change: transform; }
+  .drift.over { z-index: 3; }
+  @media (max-width: 767px) { .drift { width: 7rem !important; } .drift:nth-child(odd) { display: none; } }
+
+  .figs { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fig { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 15rem; padding: 1.5rem; border-radius: 0.5rem; background: var(--color-paper-2); }
+  .vibe { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: clamp(9rem, 15vw, 15rem); gap: var(--gap-photo); padding-inline: var(--gap-photo); }
+  .v { position: relative; overflow: hidden; margin: 0; }
+  .v-a { grid-column: span 7; grid-row: span 3; }
+  .v-b { grid-column: span 5; grid-row: span 3; }
+  .v-c { grid-column: span 4; grid-row: span 3; }
+  .v-d { grid-column: span 8; grid-row: span 3; }
+  .v-e { grid-column: span 6; grid-row: span 3; }
+  .v-f { grid-column: span 6; grid-row: span 3; }
+  @media (max-width: 767px) { .vibe { grid-auto-rows: 7rem; } .v-a, .v-d { grid-column: span 12; } .v-b, .v-c, .v-e, .v-f { grid-column: span 6; } }
+  .fig-hl { background: var(--color-red); color: var(--color-paper); }
+  .fig-hl .text-ink-2, .fig-hl .text-ink { color: var(--color-paper); }
+  .num { align-self: flex-end; font-family: var(--font-heading); font-weight: 600; font-size: clamp(2.5rem, 1.5rem + 3vw, 5rem); line-height: 1; letter-spacing: -0.055em; }
+  @media (max-width: 900px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fig { min-height: 11rem; } }
+  /* Narrow phones: one-word figures (Europe, Europa) are wider than the half-width card. */
+  @media (max-width: 385px) { .num { font-size: 9vw; } }
+
+  .crew { display: grid; gap: 2rem 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .crew .pic { overflow: hidden; }
+  .crew .pic :global(img) { transition: transform 1.2s var(--ease-out-expo); }
+  .crew li:hover .pic :global(img) { transform: scale(1.04); }
+  .ab-shade { background: linear-gradient(to top, rgb(34 28 24 / 0.85) 0%, rgb(34 28 24 / 0.35) 45%, rgb(34 28 24 / 0.1) 75%), linear-gradient(to bottom, rgb(34 28 24 / 0.3), transparent 25%); }
+  @media (max-width: 1023px) { .crew { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 639px) { .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .where { position: relative; height: 125svh; min-height: 720px; overflow: hidden; display: grid; place-items: center; text-align: center; }
+  .where-text { position: relative; z-index: 2; max-width: 40rem; padding-inline: var(--gutter); }
+  .snap {
+    position: absolute; width: clamp(8rem, 5rem + 9vw, 15rem); padding: 0.6rem 0.6rem 2.4rem; background: #fffdfb;
+    box-shadow: 0 24px 48px -24px rgb(34 28 24 / 0.45), 0 0 0 1px rgb(34 28 24 / 0.05);
+    rotate: var(--r); will-change: transform;
+  }
+  @media (max-width: 767px) { .snap:nth-of-type(3), .snap:nth-of-type(4) { display: none; } }
+</style>

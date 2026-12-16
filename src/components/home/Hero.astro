@@ -1,0 +1,104 @@
+---
+// Full-bleed hero with an automatic carousel: six event photos cross-fade
+// with a slow push-in (GSAP).
+import { Image } from 'astro:assets';
+import s1 from '../../assets/hero/01-horizon.jpg';
+import s2 from '../../assets/hero/02-tedx.jpg';
+import s3 from '../../assets/hero/03-ibc.jpg';
+import s4 from '../../assets/hero/04-iams.jpg';
+import s5 from '../../assets/hero/05-huishoudbeurs.jpg';
+import s6 from '../../assets/hero/06-intertraffic.jpg';
+import { contact, cta } from '../../data/site';
+import type { Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const slides = [
+  { src: s1, alt: 'A speaker on the Zycus Horizon stage in a full ballroom in Vienna' },
+  { src: s2, alt: 'The TEDxAmsterdam stage seen from the camera position' },
+  { src: s3, alt: 'Visitors at the Blackmagic Design stand at IBC, RAI Amsterdam' },
+  { src: s4, alt: 'A crowd around an orange supercar on the IAMS show floor' },
+  { src: s5, alt: 'The Huishoudbeurs hall at RAI Amsterdam from above' },
+  { src: s6, alt: 'A panel talk on the Intertraffic stage at RAI Amsterdam' },
+];
+
+const t = {
+  h1: { en: 'Event photo and video for trade fairs and conferences.', nl: 'Eventfoto en -video voor beurzen en congressen.' },
+  tag: { en: 'Based in Amsterdam, working across Europe', nl: 'Gevestigd in Amsterdam, actief in heel Europa' },
+  sub: {
+    en: 'Just photo, just video, or a full production. One crew for all of it.',
+    nl: 'Alleen foto, alleen video, of een complete productie. Eén crew voor alles.',
+  },
+  work: { en: 'See projects', nl: 'Bekijk projecten' },
+};
+---
+
+<section data-hero class="hero relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper">
+  <div class="slides absolute inset-0 -z-10" data-hero-media data-carousel>
+    {slides.map((s, i) => (
+      <div class="slide" data-slide style={i === 0 ? '' : 'opacity:0'}>
+        <Image src={s.src} alt={i === 0 ? s.alt : ''} layout="full-width" priority={i === 0} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} class="fill" />
+      </div>
+    ))}
+  </div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <div class="wrap pb-10 md:pb-14">
+    <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <h1 class="max-w-[16ch] text-display" data-split>{t.h1[lang]}</h1>
+
+    <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <p class="max-w-[42ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
+      <div class="flex flex-wrap gap-2" data-hero-intro>
+        <a href={contact.bookingUrl} class="btn btn-light" data-cta="hero" target="_blank" rel="noopener">
+          {cta.book[lang]} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="#work" class="btn btn-glass">{t.work[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .slide { position: absolute; inset: 0; will-change: opacity, transform; }
+  .shade {
+    background:
+      linear-gradient(to top, rgb(34 28 24 / 0.8) 0%, rgb(34 28 24 / 0.35) 40%, rgb(34 28 24 / 0) 65%),
+      linear-gradient(to bottom, rgb(34 28 24 / 0.3), transparent 22%);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const HOLD = 5.5;
+    let i = 0;
+    let timer: gsap.core.Tween | null = null;
+
+    const play = (n: number) => {
+      const cur = slides[i];
+      const next = slides[n];
+      if (n !== i) {
+        gsap.set(next, { zIndex: 2 });
+        gsap.set(cur, { zIndex: 1 });
+        gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: reduce ? 0 : 1.4, ease: 'power2.inOut', onComplete: () => { gsap.set(cur, { opacity: 0 }); } });
+      }
+      if (!reduce) gsap.fromTo(next.querySelector('img'), { scale: 1.08 }, { scale: 1, duration: HOLD + 1.4, ease: 'none' });
+      i = n;
+      timer?.kill();
+      timer = gsap.delayedCall(HOLD, () => play((i + 1) % slides.length)) as unknown as gsap.core.Tween;
+    };
+
+    // Start once the first photo is ready; pause while the hero is off screen.
+    const first = slides[0].querySelector('img')!;
+    const start = () => play(0);
+    first.complete ? start() : first.addEventListener('load', start, { once: true });
+    new IntersectionObserver(([e]) => (e.isIntersecting ? timer?.resume() : timer?.pause())).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? timer?.pause() : timer?.resume()));
+  }
+</script>

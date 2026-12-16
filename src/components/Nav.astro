@@ -1,0 +1,363 @@
+---
+// The centred glass pill from the Framer site, rebuilt for a light page.
+// Measurements: docs/nav-spec.md. The Services menu grows inside the pill,
+// on hover (mouse), click or keyboard. On phones the same pill opens into
+// the full menu.
+import { nav, contact, cta } from '../data/site';
+import { getLang, localize } from '../i18n';
+
+const lang = getLang(Astro.url);
+// Pages without a translation (the 404) switch to the other language's home.
+const raw = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const path = /(^|\/)404$/.test(raw) ? '/' : raw;
+const base = localize(path, 'en');
+const isActive = (href: string) => base === href || base.startsWith(href + '/');
+const other = lang === 'en' ? 'nl' : 'en';
+const links = nav.filter((n) => n.href !== '/services');
+
+type T = { en: string; nl: string };
+const cards: { href: string; title: T; text: T; wide?: boolean; group: 'events' | 'brands' }[] = [
+  { group: 'events', href: '/services/photography', title: { en: 'Photography', nl: 'Fotografie' }, text: { en: 'Events, stands, speakers', nl: 'Events, stands, sprekers' } },
+  { group: 'events', href: '/services/videography', title: { en: 'Video', nl: 'Video' }, text: { en: 'Aftermovies and social cuts', nl: 'Aftermovies en social clips' } },
+  { group: 'events', href: '/services/stands', title: { en: 'Stands', nl: 'Stands' }, text: { en: 'Trade fair stand packages', nl: 'Pakketten voor beursstands' } },
+  { group: 'events', href: '/services/multicam', title: { en: 'Multicam', nl: 'Multicam' }, text: { en: 'Talks on three cameras', nl: 'Talks met drie camera’s' } },
+  { group: 'events', href: '/services/newsroom', title: { en: 'Newsroom', nl: 'Newsroom' }, text: { en: 'Publishing during the event', nl: 'Publiceren tijdens het event' }, wide: true },
+  { group: 'brands', href: '/services/retainer', title: { en: 'Monthly content', nl: 'Maandelijkse content' }, text: { en: 'Content every month', nl: 'Elke maand content' } },
+  { group: 'brands', href: '/services/image-bank', title: { en: 'Image bank', nl: 'Beeldbank' }, text: { en: 'Team and office photos', nl: 'Team- en kantoorfoto’s' } },
+  { group: 'brands', href: '/services/travel', title: { en: 'Travel', nl: 'Reizen' }, text: { en: 'For travel agencies', nl: 'Voor reisorganisaties' } , wide: true },
+];
+const t = {
+  services: { en: 'Services', nl: 'Diensten' },
+  all: { en: 'All services', nl: 'Alle diensten' },
+  events: { en: 'Events', nl: 'Events' },
+  brands: { en: 'For brands', nl: 'Voor merken' },
+};
+---
+
+<header class="nav-root" data-nav>
+  <nav class="pill" aria-label={lang === 'nl' ? 'Hoofdmenu' : 'Main'} data-pill>
+    <div class="row">
+      <a href={localize('/', lang)} class="logo">PHAM.</a>
+      <span class="spacer" data-close></span>
+
+      <div class="items">
+        <a href={localize('/services', lang)} class="item" aria-expanded="false" aria-controls="nav-panel" data-services
+          aria-current={isActive('/services') ? 'page' : undefined}>
+          {t.services[lang]}
+        </a>
+        {links.map((item) => (
+          <a href={localize(item.href, lang)} class="item" data-close aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label[lang]}
+          </a>
+        ))}
+        <a href={localize(path, other)} class="item lang" hreflang={other} lang={other} data-close>{other.toUpperCase()}</a>
+      </div>
+
+      <span class="spacer" data-close></span>
+      <div class="end">
+        <a href={contact.bookingUrl} class="book" data-cta="nav" target="_blank" rel="noopener" data-close>{cta.bookShort[lang]}</a>
+        <button type="button" class="burger" aria-expanded="false" aria-controls="nav-panel" data-burger>
+          <span class="sr-only">Menu</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path class="l1" d="M3.75 8h16.5" /><path class="l2" d="M3.75 16h16.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel" id="nav-panel" data-panel>
+      <div class="panel-inner">
+        <div class="phone-links">
+          {links.map((item) => (
+            <a href={localize(item.href, lang)} aria-current={isActive(item.href) ? 'page' : undefined}><span class="ln">{item.label[lang]}</span></a>
+          ))}
+          <a href={localize(path, other)} hreflang={other} lang={other}><span class="ln">{other === 'nl' ? 'Nederlands' : 'English'}</span></a>
+        </div>
+        <a href={localize('/services', lang)} class="label">{t.all[lang]} <span aria-hidden="true">→</span></a>
+        <ul class="grid-cards">
+          {cards.map((c, i) => (
+            <>
+            {(i === 0 || cards[i - 1].group !== c.group) && <li class="grp" aria-hidden="true">{t[c.group][lang]}</li>}
+            <li class:list={[{ wide: c.wide }]}>
+              <a href={localize(c.href, lang)} class="card" aria-current={isActive(c.href) ? 'page' : undefined}>
+                <span class="ct">{c.title[lang]}</span>
+                <span class="cd">{c.text[lang]}</span>
+              </a>
+            </li>
+            </>
+          ))}
+        </ul>
+        <a href={`mailto:${contact.email}`} class="mail" data-cta="nav-panel">{contact.email}</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .nav-root {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    z-index: 50;
+    translate: -50% 0;
+    animation: nav-in 0.8s var(--ease-soft) both;
+  }
+  @keyframes nav-in { from { opacity: 0; } }
+
+  .pill {
+    position: relative;
+    width: min(520px, calc(100vw - 2rem));
+    border-radius: 23px;
+    overflow: clip;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.84), rgb(250 247 245 / 0.76));
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 8px 24px -8px rgb(34 28 24 / 0.14),
+      0 1px 2px rgb(34 28 24 / 0.06);
+    transform: translateZ(0);
+  }
+  .pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(34 28 24 / 0.08);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* The open state firms up the glass. A gradient can't fade into a flat
+     colour, so a layer on top fades in instead of the background snapping. */
+  .pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(250 247 245 / 0.94);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-soft);
+  }
+  .pill[data-open]::before { opacity: 1; }
+  .row, .panel { position: relative; }
+  /* The page dims and blurs while the menu is open, so the light pill
+     stands out over big headlines and photos. */
+  :global(body)::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(34 28 24 / 0.42);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-soft);
+  }
+  :global(body:has(.pill[data-open]))::after { opacity: 1; }
+  @supports not (backdrop-filter: blur(1px)) {
+    .pill { background: rgb(250 247 245 / 0.96); }
+  }
+
+  .row { display: flex; align-items: stretch; height: 45px; }
+  .logo {
+    display: flex;
+    align-items: center;
+    padding: 8px 0 8px 20px;
+    font-family: var(--font-vietnam);
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    font-feature-settings: 'ss07';
+    color: var(--color-ink);
+    transition: color 0.2s;
+  }
+  .logo:hover { color: var(--color-red-deep); }
+  .spacer { flex: 1 0 0; }
+  .items { display: flex; }
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: color 0.3s, opacity 0.3s;
+  }
+  .item:hover, .item[aria-current='page'], .item[aria-expanded='true'] { color: var(--color-red-deep); }
+  .pill[data-open] .item:not([aria-expanded='true']):not(:hover) { opacity: 0.5; }
+  .lang { font-size: 12px; color: var(--color-ink-3); }
+
+  .end { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 0; }
+  .book {
+    display: flex;
+    align-items: center;
+    height: 29px;
+    padding: 6px 16px;
+    border-radius: 24px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: background-color 0.6s var(--ease-soft), color 0.6s var(--ease-soft);
+  }
+  .book:hover { background: var(--color-red); color: var(--color-paper); }
+  .burger { display: none; place-items: center; width: 30px; height: 28px; color: var(--color-ink); }
+  .burger path { transition: transform 0.4s var(--ease-out-expo); transform-origin: 12px 12px; }
+  .burger[aria-expanded='true'] .l1 { transform: translateY(4px) rotate(45deg); }
+  .burger[aria-expanded='true'] .l2 { transform: translateY(-4px) rotate(-45deg); }
+
+  /* The panel grows inside the pill; the script below animates the height
+     and the reveal of what's inside. */
+  .panel { height: 0; overflow: hidden; }
+  .panel-inner { padding: 0 8px 8px; }
+
+  .phone-links { display: none; }
+  .label {
+    display: block;
+    padding: 4px 12px 8px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .label:hover { color: var(--color-red-deep); }
+  .grid-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-cards .wide, .grid-cards .grp { grid-column: 1 / -1; }
+  .grp { padding: 6px 12px 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-ink-3); }
+  .card {
+    display: block;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgb(34 28 24 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(34 28 24 / 0.06);
+    transition: background-color 0.55s var(--ease-soft);
+  }
+  .card:hover, .card[aria-current='page'] { background: var(--color-red); color: var(--color-paper); }
+  .card:hover .cd, .card[aria-current='page'] .cd { color: rgb(250 247 245 / 0.8); }
+  .ct { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 14px; line-height: 1.2; letter-spacing: -0.02em; }
+  .cd { display: block; margin-top: 3px; font-size: 12px; line-height: 1.2; color: rgb(34 28 24 / 0.62); }
+  .mail { display: none; }
+
+  @media (max-width: 809.98px) {
+    .nav-root { top: 16px; }
+    .pill { width: min(360px, calc(100vw - 2rem)); }
+    .items { display: none; }
+    .burger { display: grid; }
+    .phone-links { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 6px 12px 14px; }
+    .phone-links a {
+      overflow: clip;
+      font-family: var(--font-heading);
+      font-weight: 500;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+    }
+    .phone-links a[aria-current='page'] { color: var(--color-red-deep); }
+    .ln { display: inline-block; }
+    .grid-cards { gap: 4px; }
+    .cd { display: none; }
+    .mail { display: block; padding: 14px 12px 6px; font-size: 14px; color: var(--color-ink-2); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const pill = document.querySelector<HTMLElement>('[data-pill]')!;
+  const servicesBtn = pill.querySelector<HTMLAnchorElement>('[data-services]')!;
+  const burger = pill.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const panel = pill.querySelector<HTMLElement>('[data-panel]')!;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const phone = matchMedia('(max-width: 809.98px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let tl: gsap.core.Timeline | null = null;
+  panel.inert = true;
+
+  // Opening, in order: the pill grows, the page links rise line by line
+  // from under a mask, the service cards settle in, the email comes last.
+  // Closing is quicker: everything lifts away, then the pill shrinks back.
+  const setOpen = (open: boolean) => {
+    if (open === pill.hasAttribute('data-open')) return;
+    pill.toggleAttribute('data-open', open);
+    servicesBtn.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-expanded', String(open));
+
+    tl?.kill();
+    const lines = phone.matches ? [...panel.querySelectorAll('.ln')] : [];
+    const cards = [...panel.querySelectorAll('.label, .grid-cards li')];
+    const mail = [...panel.querySelectorAll('.mail')];
+    if (open) panel.inert = false;
+
+    if (still.matches) {
+      gsap.set(panel, { height: open ? 'auto' : 0 });
+      if (!open) panel.inert = true;
+      return;
+    }
+    tl = gsap.timeline();
+    if (open) {
+      tl.to(panel, { height: 'auto', duration: phone.matches ? 0.8 : 0.6, ease: 'expo.out' });
+      if (lines.length) tl.fromTo(lines, { yPercent: 115 }, { yPercent: 0, duration: 0.75, stagger: 0.05, ease: 'expo.out' }, 0.08);
+      tl.fromTo(cards, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.03, ease: 'power3.out' }, phone.matches ? 0.22 : 0.08)
+        .fromTo(mail, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.4);
+    } else {
+      if (lines.length) tl.to(lines, { yPercent: -115, duration: 0.28, stagger: 0.02, ease: 'power2.in' }, 0);
+      tl.to([...cards, ...mail], { opacity: 0, y: -6, duration: 0.22, ease: 'power1.in' }, 0)
+        .to(panel, { height: 0, duration: 0.5, ease: 'expo.inOut' }, 0.1)
+        .eventCallback('onComplete', () => { panel.inert = true; });
+    }
+  };
+  const isOpen = () => pill.hasAttribute('data-open');
+
+  // Mouse: hover opens the panel, click goes to /services.
+  // Touch: first tap opens the panel, a second tap follows the link.
+  servicesBtn.addEventListener('click', (e) => {
+    if (fine.matches || isOpen()) return;
+    e.preventDefault();
+    setOpen(true);
+  });
+  burger.addEventListener('click', () => setOpen(!isOpen()));
+  const visibleLinks = () => [...panel.querySelectorAll<HTMLElement>('a[href]')].filter((a) => a.getClientRects().length > 0);
+  // Keyboard: Enter follows the link, Arrow Down opens the menu and moves
+  // focus to the first service, Arrow Up/Down walk through the cards.
+  servicesBtn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    setOpen(true);
+    setTimeout(() => visibleLinks()[0]?.focus(), 60);
+  });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = visibleLinks();
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    e.preventDefault();
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+  });
+  servicesBtn.addEventListener('mouseenter', () => fine.matches && setOpen(true));
+  pill.querySelectorAll('[data-close]').forEach((el) =>
+    el.addEventListener('mouseenter', () => fine.matches && setOpen(false)),
+  );
+  pill.addEventListener('mouseleave', () => fine.matches && setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      (matchMedia('(max-width: 809.98px)').matches ? burger : servicesBtn).focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (isOpen() && !pill.contains(e.target as Node)) setOpen(false);
+  });
+  addEventListener('pageshow', () => setOpen(false));
+  pill.addEventListener('focusout', (e) => {
+    if (isOpen() && !pill.contains(e.relatedTarget as Node)) setOpen(false);
+  });
+</script>

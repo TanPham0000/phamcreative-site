@@ -1,0 +1,17 @@
+---
+// Page not found. Hosts serve dist/404.html for any unknown address.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | PHAM. Creative" description="This page does not exist (anymore). Find our projects, services or get in touch." noindex translated={false}>
+  <section class="wrap flex min-h-[80svh] flex-col justify-center py-[var(--section)]">
+    <p class="tag-mono mb-6 text-ink-2">[ 404 ]</p>
+    <h1 class="text-display max-w-[14ch]">This shot didn’t make the edit.</h1>
+    <p class="mt-6 max-w-[40ch] text-lead text-ink-2">The page you’re looking for doesn’t exist (anymore). <span lang="nl">Deze pagina bestaat niet (meer).</span></p>
+    <ul class="mt-10 flex flex-wrap gap-2">
+      <li><a href="/" class="btn btn-primary">Home <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/projects" class="btn btn-ghost">Projects <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/services" class="btn btn-ghost">Services <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a href="/nl" class="btn btn-ghost" lang="nl">Nederlands <span class="arrow" aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+</Base>

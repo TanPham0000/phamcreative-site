@@ -1,0 +1,13 @@
+---
+import { faqPage } from '../../lib/schema';
+import { faq } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import Home from '../../components/home/Home.astro';
+---
+<Base
+  title="PHAM. Creative | Eventfotografie en -video, Amsterdam"
+  description="Eventfotografie en -video voor beurzen en congressen. Gevestigd in Amsterdam, actief in heel Europa. Same-day pakketten, vaste offertes, volledige gebruiksrechten."
+  schema={[faqPage(faq, 'nl')]}
+>
+  <Home lang="nl" />
+</Base>

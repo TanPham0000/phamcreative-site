@@ -1,0 +1,59 @@
+---
+// Lab 03 (after EAST 64 Films and Locomotive): every project as a numbered
+// line; the one under the pointer shows its photo in the frame beside it.
+import { Image } from 'astro:assets';
+import { getProjects } from '../../lib/projects';
+import { localize, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = await getProjects();
+const t = { h: { en: 'Every project', nl: 'Alle projecten' } };
+---
+
+<section class="wrap py-[var(--section)]" aria-labelledby="plist-h">
+  <h2 id="plist-h" class="text-h1" data-split>{t.h[lang]} <sup class="hl-num text-h3 align-super">{list.length}</sup></h2>
+  <div class="pl mt-8" data-plist>
+    <ol>
+      {list.map((p, i) => (
+        <li>
+          <a href={localize(`/projects/${p.slug}`, lang)} class="row" data-plist-row={i} data-cursor="view">
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="name">{p[lang].title}</span>
+            <span class="meta-r">{[p.client || p.category, p.year].filter(Boolean).join(' · ')}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="stage" aria-hidden="true">
+      {list.map((p, i) => (
+        <div class="img" data-plist-img={i}>
+          <Image src={p.cover.src} alt="" widths={[600, 1000]} sizes="40vw" class="fill" loading="lazy" />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pl { display: grid; gap: 2rem; }
+  @media (min-width: 900px) { .pl { grid-template-columns: 1.35fr 1fr; align-items: start; } }
+  .row { display: grid; grid-template-columns: 3rem 1fr auto; align-items: baseline; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
+  li:last-child .row { border-bottom: 1px solid var(--color-line); }
+  .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-ink-3); }
+  .name { font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.625rem, 1rem + 2.2vw, 3.25rem); letter-spacing: -0.045em; line-height: 1.02; color: var(--color-ink-2); transition: color 0.4s, transform 0.6s var(--ease-out-expo); }
+  .meta-r { font-size: 0.875rem; color: var(--color-ink-3); text-align: right; }
+  .row.on .name { color: var(--color-ink); transform: translateX(0.4rem); }
+  .row.on .n { color: var(--color-red-deep); }
+  .stage { position: sticky; top: calc(var(--nav-h) + 3rem); aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-paper-3); }
+  .img { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity 0.6s var(--ease-out-expo), transform 1.2s var(--ease-out-expo); }
+  .img.on { opacity: 1; transform: none; }
+  @media (max-width: 899px) { .stage { display: none; } .meta-r { display: none; } .row { grid-template-columns: 2.5rem 1fr; } }
+</style>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-plist-row]')];
+  const imgs = [...document.querySelectorAll<HTMLElement>('[data-plist-img]')];
+  const show = (i: number) => { rows.forEach((r, k) => r.classList.toggle('on', k === i)); imgs.forEach((m, k) => m.classList.toggle('on', k === i)); };
+  rows.forEach((r, i) => { r.addEventListener('mouseenter', () => show(i)); r.addEventListener('focus', () => show(i)); });
+  if (rows.length) show(0);
+</script>

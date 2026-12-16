@@ -1,0 +1,22 @@
+---
+import { getImage } from 'astro:assets';
+import { project as projectLd, breadcrumbs } from '../../lib/schema';
+import Base from '../../layouts/Base.astro';
+import ProjectPage from '../../components/ProjectPage.astro';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+// Share image for LinkedIn, WhatsApp and search: the cover, cropped to 1200x630.
+const share = await getImage({ src: project.cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+---
+<Base
+  title={`${project.en.title} | PHAM. Creative`}
+  description={project.seo.description || project.en.description}
+  image={share.src}
+  schema={[projectLd({ ...project, image: share.src }, 'en'), breadcrumbs([{ name: 'Projects', path: '/projects' }, { name: project.en.title || project.en.title, path: `/projects/${project.slug}` }], 'en')]}
+>
+  <ProjectPage project={project} lang="en" />
+</Base>

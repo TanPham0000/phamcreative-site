@@ -1,0 +1,7 @@
+# phamcreative.nl: everyone may crawl, including AI assistants
+# (GPTBot, ClaudeBot, PerplexityBot, Google-Extended), so they can cite us.
+User-agent: *
+Allow: /
+Disallow: /lab
+
+Sitemap: https://phamcreative.nl/sitemap-index.xml

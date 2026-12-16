@@ -1,0 +1,63 @@
+---
+// Client logos (src/assets/logos), tinted to ink because the source files
+// are white. The row drifts and speeds up with scroll velocity (motion.ts).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const label = { en: 'Shot for', nl: 'Gemaakt voor' };
+const pause = { en: 'Pause the moving logos', nl: 'Bewegende logo’s pauzeren' };
+const play = { en: 'Play the moving logos', nl: 'Bewegende logo’s afspelen' };
+
+// Partners and duplicate versions are not client logos.
+const skip = ['kinesis-films', 'reinspire', 'indian-motorcycle', 'motorbeurs'];
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/logos/*.{png,svg,webp,jpg}', { eager: true });
+const logos = Object.entries(files)
+  .map(([path, mod]) => ({ slug: path.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/-white$/, ''), src: mod.default }))
+  .filter((l) => !skip.includes(l.slug))
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+// Optical sizing: every logo gets the same visual area, so a square mark and
+// a long wordmark read as equal weight (height = k / sqrt(ratio)).
+// Dense, solid marks read heavier than outlines, so they get a nudge down.
+const weight: Record<string, number> = { 'young-creators': 0.62, saxum: 0.66, enpact: 0.8 };
+const size = (m: ImageMetadata, slug: string) => {
+  const r = m.width / m.height;
+  const k = 4.8 * (weight[slug] ?? 1);
+  return { h: +(k / Math.sqrt(r)).toFixed(3), w: +(k * Math.sqrt(r)).toFixed(3) };
+};
+const name = (slug: string) => slug.replace(/-wide$/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+---
+
+<section class="clients relative py-12" aria-label={label[lang]}>
+  <button type="button" class="mq-toggle" data-marquee-toggle aria-pressed="false" data-pause={pause[lang]} data-play={play[lang]}>
+    <span class="sr-only" data-marquee-label>{pause[lang]}</span>
+    <span class="ico" aria-hidden="true"></span>
+  </button>
+  <div class="marquee" data-marquee>
+    <ul class="track" data-marquee-track>
+      {[...logos, ...logos].map((l, i) => (
+        <li aria-hidden={i >= logos.length ? 'true' : undefined}>
+          <Image src={l.src} alt={i >= logos.length ? '' : name(l.slug)} height={96} class="logo" style={`--h:${size(l.src, l.slug).h}rem;--w:${size(l.src, l.slug).w}rem`} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Pause control (WCAG 2.2.2): shows on keyboard focus or when hovering the row. */
+  .mq-toggle { position: absolute; right: var(--gutter, 1.25rem); top: 50%; translate: 0 -50%; z-index: 2; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--color-paper); box-shadow: 0 0 0 1px rgb(34 28 24 / 0.15); display: grid; place-items: center; opacity: 0; transition: opacity 0.3s; }
+  .clients:hover .mq-toggle, .mq-toggle:focus-visible, .mq-toggle[aria-pressed='true'] { opacity: 1; }
+  .mq-toggle .ico { width: 10px; height: 12px; border-inline: 3px solid var(--color-ink); }
+  .mq-toggle[aria-pressed='true'] .ico { border: 0; width: 0; height: 0; border-block: 6px solid transparent; border-left: 10px solid var(--color-ink); translate: 2px 0; }
+  @media (prefers-reduced-motion: reduce) { .mq-toggle { display: none; } }
+  .marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .track { display: flex; align-items: center; width: max-content; }
+  .track li { padding-inline: clamp(1.75rem, 3.5vw, 3.5rem); }
+  .logo { height: min(var(--h), 5.25rem); width: auto; max-width: min(var(--w), 15rem); object-fit: contain; filter: brightness(0); opacity: 0.8; }
+  @media (prefers-reduced-motion: reduce) {
+    .track { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 1.5rem; }
+    li[aria-hidden='true'] { display: none; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// Lab 02 (after Tom Carder): the studio in one sentence, with event photos
+// that open up between the words as it scrolls into view.
+import { Image } from 'astro:assets';
+import fairs from '../../assets/hero/05-huishoudbeurs.jpg';
+import confs from '../../assets/hero/01-horizon.jpg';
+import brand from '../../assets/hero/04-iams.jpg';
+import live from '../../assets/hero/03-ibc.jpg';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+
+<section class="wrap py-[var(--section)]" aria-label={lang === 'nl' ? 'Wat we doen' : 'What we do'}>
+  <p class="sentence" data-sentence>
+    {lang === 'nl' ? (
+      <Fragment>
+        We fotograferen en filmen <span class="chip"><Image src={fairs} alt="" widths={[320]} class="fill" /></span> beurzen,
+        <span class="chip"><Image src={confs} alt="" widths={[320]} class="fill" /></span> congressen en
+        <span class="chip"><Image src={brand} alt="" widths={[320]} class="fill" /></span> brand events, en leveren
+        <span class="chip"><Image src={live} alt="" widths={[320]} class="fill" /></span> <span class="hl">terwijl iedereen er nog over praat.</span>
+      </Fragment>
+    ) : (
+      <Fragment>
+        We cover <span class="chip"><Image src={fairs} alt="" widths={[320]} class="fill" /></span> trade fairs,
+        <span class="chip"><Image src={confs} alt="" widths={[320]} class="fill" /></span> conferences and
+        <span class="chip"><Image src={brand} alt="" widths={[320]} class="fill" /></span> brand events, and deliver
+        <span class="chip"><Image src={live} alt="" widths={[320]} class="fill" /></span> <span class="hl">while people are still talking about them.</span>
+      </Fragment>
+    )}
+  </p>
+</section>
+
+<style>
+  .sentence { font-family: var(--font-heading); font-weight: 600; font-size: clamp(2.25rem, 1rem + 4.6vw, 5.75rem); line-height: 1.04; letter-spacing: -0.05em; max-width: 21ch; text-wrap: balance; }
+  .chip { position: relative; display: inline-block; vertical-align: -0.08em; height: 0.82em; width: 1.9em; border-radius: 999px; overflow: hidden; }
+  html.js .chip { width: 0; }
+  @media (prefers-reduced-motion: reduce) { html.js .chip { width: 1.9em; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.to('[data-sentence] .chip', { width: '1.9em', duration: 1.2, ease: 'expo.out', stagger: 0.15,
+      scrollTrigger: { trigger: '[data-sentence]', start: 'top 75%' } });
+  });
+</script>

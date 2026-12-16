@@ -1,0 +1,67 @@
+---
+// Cookie banner, same wording as the old site. Stores the choice in
+// localStorage ('pham-consent' = 'analytics' | 'necessary') and fires a
+// 'pham:consent' event, so an analytics script can wait for 'analytics'.
+// The footer's "Cookie settings" button opens it again.
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const t = {
+  text: {
+    en: 'We use analytics cookies to see which pages people actually read, so we can improve them. Nothing is used for advertising.',
+    nl: 'We gebruiken analytische cookies om te zien welke pagina’s mensen echt lezen, zodat we ze kunnen verbeteren. Niets wordt gebruikt voor advertenties.',
+  },
+  more: { en: 'Privacy & cookies', nl: 'Privacy & cookies' },
+  accept: { en: 'Accept analytics', nl: 'Analytics accepteren' },
+  necessary: { en: 'Only necessary', nl: 'Alleen noodzakelijk' },
+  label: { en: 'Cookies', nl: 'Cookies' },
+};
+---
+
+<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-label={t.label[lang]} hidden>
+  <p>{t.text[lang]} <a href={localize('/privacy', lang)} class="underline underline-offset-2">{t.more[lang]}</a></p>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary !h-11 !px-5 !text-[0.9375rem]" data-consent="analytics">{t.accept[lang]}</button>
+    <button type="button" class="btn btn-ghost !h-11 !px-5 !text-[0.9375rem]" data-consent="necessary">{t.necessary[lang]}</button>
+  </div>
+</div>
+
+<style>
+  .cookie {
+    position: fixed;
+    left: var(--gutter);
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 60;
+    width: min(26rem, calc(100vw - 2 * var(--gutter)));
+    padding: 1.25rem 1.35rem;
+    border-radius: 1rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    box-shadow: 0 0 0 1px rgb(34 28 24 / 0.08), 0 20px 50px -20px rgb(34 28 24 / 0.45);
+    animation: cookie-in 0.8s var(--ease-out-expo) both;
+  }
+  .cookie[hidden] { display: none; }
+  @keyframes cookie-in { from { opacity: 0; transform: translateY(1.5rem); } }
+</style>
+
+<script>
+  const KEY = 'pham-consent';
+  const box = document.querySelector<HTMLElement>('[data-cookie]')!;
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const announce = (v: string) => document.dispatchEvent(new CustomEvent('pham:consent', { detail: v }));
+
+  const saved = read();
+  if (saved) announce(saved);
+  else box.hidden = false;
+
+  box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const v = b.dataset.consent!;
+      try { localStorage.setItem(KEY, v); } catch {}
+      box.hidden = true;
+      announce(v);
+    }),
+  );
+  document.querySelectorAll('[data-cookie-open]').forEach((b) => b.addEventListener('click', () => { box.hidden = false; }));
+</script>

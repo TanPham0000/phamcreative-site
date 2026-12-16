@@ -1,0 +1,447 @@
+---
+// Service page, Palomino structure: photo hero with one promise, how we do
+// it, what you get (options without prices), films, matching work, FAQ,
+// the other services, then the closing call to action.
+import { Image } from 'astro:assets';
+import CloseCta from './CloseCta.astro';
+import Faq from './Faq.astro';
+import YouTube from './YouTube.astro';
+import CameraPlan from './CameraPlan.astro';
+import kinesisLogo from '../assets/logos/kinesis-films.png';
+import { getProjects } from '../lib/projects';
+import { contact, cta } from '../data/site';
+import { servicePages, type ServicePage } from '../data/services';
+import { serviceNames } from '../data/service-names';
+import { localize, type Lang } from '../i18n';
+import { serviceImage, srcProps } from '../lib/service-image';
+import type { ImageMetadata } from 'astro';
+
+interface Props { service: ServicePage; lang: Lang }
+const { service: s, lang } = Astro.props;
+
+const projects = await getProjects();
+const hero = serviceImage(s, projects);
+const related = s.related.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean) as typeof projects;
+const others = servicePages.filter((x) => x.slug !== s.slug);
+const highlightProject = s.highlight ? projects.find((p) => p.slug === s.highlight!.project) : undefined;
+
+// Photos from the current site for this service: src/assets/services/<slug>/*.jpg
+const galleryFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/services/*/*.{jpg,jpeg,png,webp}', { eager: true });
+const gallery = Object.entries(galleryFiles)
+  .filter(([path]) => path.split('/').at(-2) === s.slug)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, m]) => m.default);
+
+// Photos are woven between the text: three right under the hero, one per
+// "how we work" block, one for planning and one for the audience. Service
+// photos go first; matching project photos fill the rest.
+type Pic = { src: ImageMetadata; alt: string };
+const own: Pic[] = gallery.map((g) => ({ src: g, alt: '' }));
+const fromWork: Pic[] = related.flatMap((p) => p.gallery.slice(1, 6)).map((g) => ({ src: g.src, alt: g.alt }));
+const lead: Pic[] = own.length >= 3 ? own.slice(0, 3) : [...own, ...fromWork].slice(0, 3);
+// With plenty of own photos, use some between the text too (keep five for the gallery).
+const ownSpare = own.length >= 10 ? own.slice(3, own.length - 5) : [];
+const pool: Pic[] = [...ownSpare, ...fromWork.slice(own.length >= 3 ? 0 : 3 - own.length)];
+let wi = 0;
+const take = (): Pic | undefined => (pool.length ? pool[wi++ % pool.length] : undefined);
+const blockPics = s.deliverables ? [] : s.blocks.map(() => take());
+const planPic = take();
+const audiencePic = s.audience ? take() : undefined;
+const floor = own.length >= 3 ? gallery.slice(3 + ownSpare.length) : [];
+
+// Gallery rhythm: one full-width photo, four in pairs, repeat. A photo left
+// without a partner goes full width so the grid never shows a hole.
+const galleryWide = floor.map((_, i) => i % 5 === 0);
+{
+  let run = 0;
+  galleryWide.forEach((w, i) => {
+    run = w ? 0 : run + 1;
+    const last = i === floor.length - 1 || galleryWide[i + 1];
+    if (!w && last && run % 2 === 1) galleryWide[i] = true;
+  });
+}
+const cardPhotos = highlightProject ? highlightProject.gallery.slice(0, 8) : [];
+
+const t = {
+  services: { en: 'Services', nl: 'Diensten' },
+  work: { en: 'See projects', nl: 'Bekijk projecten' },
+  how: { en: 'How we work', nl: 'Hoe we werken' },
+  get: { en: 'One fixed quote', nl: 'Eén vaste offerte' },
+  options: { en: 'Pick what fits', nl: 'Kies wat past' },
+  quote: { en: 'One fixed quote. Crew, equipment, travel and usage rights included.', nl: 'Eén vaste offerte. Crew, apparatuur, reiskosten en gebruiksrechten inbegrepen.' },
+  request: { en: 'Request a quote', nl: 'Vraag een offerte aan' },
+  related: { en: 'Recent projects', nl: 'Recente projecten' },
+  films: { en: 'Recent films', nl: 'Recente films' },
+  faq: { en: 'Questions', nl: 'Vragen' },
+  other: { en: 'Other services', nl: 'Andere diensten' },
+  caseLink: { en: 'Read the case', nl: 'Lees de case' },
+  results: { en: 'Results', nl: 'Resultaten' },
+  includes: { en: 'What you get', nl: 'Wat je krijgt' },
+  stepsH: { en: 'How a job runs', nl: 'Zo verloopt het' },
+  forH: { en: 'Who it is for', nl: 'Voor wie' },
+  galleryH: { en: 'From the floor', nl: 'Van de vloer' },
+  collab: { en: 'A collaboration with', nl: 'Een samenwerking met' },
+  planTag: { en: 'Before the event', nl: 'Voor het event' },
+  planTagTrip: { en: 'Before the trip', nl: 'Voor de reis' },
+  planH: { en: 'Planned before the doors open', nl: 'Gepland voordat de deuren opengaan' },
+  planP: {
+    en: 'You get a deck with the look and a shot list before the day. On the day, the crew knows exactly what to shoot.',
+    nl: 'Je krijgt vooraf een deck met de look en een shotlist. Op de dag weet de crew precies wat er geschoten moet worden.',
+  },
+};
+---
+
+<section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+  <div class="absolute inset-0 -z-10" data-hero-media>
+    <Image {...srcProps(hero.src)} alt={hero.alt}  layout="full-width" priority class="fill" />
+  </div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="wrap pb-10 md:pb-14">
+    <p class="tag mb-6" data-hero-intro>[ {serviceNames[s.slug][lang]} ]</p>
+    <h1 class="max-w-[15ch] text-display" data-split>{s.title[lang]}</h1>
+    <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <div class="max-w-[46ch]" data-hero-intro>
+        <p class="text-lead !leading-[1.26] text-paper/90">{s.intro[lang]}</p>
+        {s.slug === 'multicam' && (
+          <p class="mt-6 flex items-center gap-4 text-sm text-paper/80">{t.collab[lang]}
+            <Image src={kinesisLogo} alt="Kinesis Films" height={36} class="h-9 w-auto brightness-0 invert" />
+          </p>
+        )}
+      </div>
+      <div class="flex flex-wrap gap-2" data-hero-intro>
+        <a href={contact.bookingUrl} class="btn btn-light" data-cta={`service-${s.slug}`} target="_blank" rel="noopener">{cta.book[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+        {related.length > 0 && <a href="#work" class="btn btn-glass">{t.work[lang]} <span class="arrow" aria-hidden="true">→</span></a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+{lead.length === 3 && (
+  <section class="lead-strip" aria-hidden="true">
+    {lead.map((pic, i) => (
+      <figure class="ls" data-photo>
+        <Image src={pic.src} alt="" widths={[480, 800, 1200, 1600]} sizes={i === 0 ? '45vw' : '28vw'} loading={i === 0 ? 'eager' : 'lazy'} class="fill" data-parallax="6" />
+      </figure>
+    ))}
+  </section>
+)}
+
+{s.statement && (
+  <section class="wrap py-[var(--section)]">
+    <p class="statement" data-split>{s.statement[lang]}</p>
+  </section>
+)}
+
+{s.highlight && highlightProject && (
+  <section class="case relative isolate overflow-hidden text-paper" aria-label={t.results[lang]}>
+    <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <Image src={highlightProject.cover.src} alt="" widths={[960, 1440, 1920, 2048]} sizes="100vw" class="fill" data-parallax="8" />
+    </div>
+    <div class="absolute inset-0 -z-10 bg-ink/70" aria-hidden="true"></div>
+    <div class="wrap flex min-h-[90svh] flex-col justify-end gap-12 py-[clamp(3rem,7vw,6rem)]">
+      <div class="sec-head">
+        <h2 class="text-h1" data-split>{s.highlight.title[lang]}</h2>
+        <p class="text-lead !text-paper/85" data-reveal>{s.highlight.text[lang]}</p>
+      </div>
+      <dl class="stats">
+        {s.highlight.stats.map((st) => (
+          <div class="border-t border-paper/30 pt-5" data-reveal>
+            <dt class="mt-2 text-paper/70">{st.label[lang]}</dt>
+            <dd class="stat-num text-red" data-count={parseInt(st.value.replace(/[^0-9]/g, '')) || undefined}>{st.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div data-reveal>
+        <a href={localize(`/projects/${highlightProject.slug}`, lang)} class="btn btn-light">{t.caseLink[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+)}
+
+{s.slug === 'multicam' && <CameraPlan lang={lang} />}
+
+{!s.deliverables && (
+<section class="wrap py-[var(--section)]">
+  <h2 class="text-h2" data-split>{t.how[lang]}</h2>
+  <div class:list={['mt-8 grid gap-x-10 gap-y-12', s.blocks.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3']}>
+    {s.blocks.map((b, i) => (
+      <div data-reveal>
+        {blockPics[i] && (
+          <div class="mb-6 aspect-[4/3] overflow-hidden" data-photo>
+            <Image src={blockPics[i]!.src} alt={blockPics[i]!.alt} widths={[480, 720, 960]} sizes="(min-width: 768px) 31vw, 92vw" class="fill" />
+          </div>
+        )}
+        <div class="border-t border-ink pt-6">
+        <span class="text-sm tabular-nums text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="mt-4 text-h3">{b.h[lang]}</h3>
+        <p class="mt-4 text-ink-2">{b.p[lang]}</p>
+        {b.link && <a href={localize(b.link.href, lang)} class="link mt-4 inline-flex gap-2 font-semibold">{b.link.label[lang]} <span aria-hidden="true">→</span></a>}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+)}
+
+{s.deliverables && (
+  <section class="wrap py-[var(--section)]">
+    <h2 class="text-h1" data-split>{t.includes[lang]}</h2>
+    {s.deliverables.length % 3 === 0 ? (
+      <ul class="mt-8 grid gap-px overflow-hidden rounded-2xl bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {s.deliverables.map((d) => (
+          <li class="bg-paper p-7" data-reveal>
+            <h3 class="text-h3">{d.h[lang]}</h3>
+            <p class="mt-3 text-ink-2">{d.p[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <ul class="mt-8 grid gap-[clamp(0.75rem,1.5vw,1.25rem)] sm:grid-cols-2">
+        {s.deliverables.map((d, i) => (
+          <li class="dcard">
+            {cardPhotos[i] && (
+              <div class="aspect-[16/10] overflow-hidden" data-photo>
+                <Image src={cardPhotos[i].src} alt={cardPhotos[i].alt} widths={[480, 800, 1200]} sizes="(min-width: 640px) 48vw, 92vw" class="fill" data-parallax="4" />
+              </div>
+            )}
+            <h3 class="mt-6 text-h3">{d.h[lang]}</h3>
+            <p class="mt-3 max-w-[44ch] text-ink-2">{d.p[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
+
+{s.compare && (
+  <section class="wrap pb-[var(--section)]">
+    <div class="compare" data-reveal>
+      <div class="row head"><span></span><span>{s.compare.a[lang]}</span><span class="b">{s.compare.b[lang]}</span></div>
+      {s.compare.rows.map((r) => (
+        <div class="row"><span class="lbl">{r.label[lang]}</span><span>{r.a[lang]}</span><span class="b">{r.b[lang]}</span></div>
+      ))}
+    </div>
+  </section>
+)}
+
+<section class="wrap py-[var(--section)]" aria-labelledby="plan-h">
+  <div class="plan">
+    {planPic && (
+      <div class="plan-pic overflow-hidden" data-photo>
+        <Image src={planPic.src} alt={planPic.alt} widths={[640, 960, 1400]} sizes="(min-width: 768px) 50vw, 100vw" class="fill" data-parallax="5" />
+      </div>
+    )}
+    <div class="plan-text">
+      <p class="tag-mono text-red">[ {s.slug === 'travel' ? t.planTagTrip[lang] : t.planTag[lang]} ]</p>
+      <h2 id="plan-h" class="mt-4 text-h1" data-split>{(s.plan?.h ?? t.planH)[lang]}</h2>
+      <p class="mt-6 max-w-[46ch] text-lead text-ink-2" data-reveal>{(s.plan?.p ?? t.planP)[lang]}</p>
+    </div>
+  </div>
+</section>
+
+{s.steps && (
+  <section class="py-[var(--section)]">
+    <div class="wrap">
+      <h2 class="text-h1" data-split>{t.stepsH[lang]}</h2>
+      <ol class="mt-8 grid gap-8 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={`--n:${s.steps.length}`}>
+        {s.steps.map((st, i) => (
+          <li class="border-t border-ink pt-5" data-reveal>
+            <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-6 text-h3">{st.h[lang]}</h3>
+            <p class="mt-3 text-ink-2">{st.p[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+{s.audience && (
+  <section class="wrap py-[var(--section)]" aria-labelledby="for-h">
+    <div class="aud">
+      <div class="aud-text">
+        <p id="for-h" class="tag-mono text-red">[ {t.forH[lang]} ]</p>
+        <p class="mt-5 text-h1" data-split>{s.audience[lang].split('. ')[0]}.</p>
+        {s.audience[lang].split('. ').length > 1 && (
+          <p class="mt-6 max-w-[42ch] text-lead text-ink-2" data-reveal>{s.audience[lang].split('. ').slice(1).join('. ')}</p>
+        )}
+      </div>
+      {audiencePic && (
+        <div class="aud-pic overflow-hidden" data-photo>
+          <Image src={audiencePic.src} alt={audiencePic.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 40vw, 100vw" class="fill" data-parallax="5" />
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{s.videos && (
+  <section class="films pt-[var(--section)]" aria-label={t.films[lang]}>
+    <div class="wrap pb-8"><h2 class="text-h1" data-split>{t.films[lang]}</h2></div>
+    <div class="grid gap-[var(--gap-photo)] px-[var(--gap-photo)]">
+      {s.videos.map((v) => (
+        <figure class="relative" data-reveal>
+          <YouTube url={v.url} title={v.title} poster="maxres" class="film" />
+          <figcaption class="pointer-events-none absolute bottom-0 left-0 p-[clamp(1rem,2.5vw,2.25rem)] text-paper">
+            <span class="block text-h2 font-semibold">{v.title}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+{s.packages && (
+  <section class="py-[var(--section)]">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="text-h2" data-split>{s.packages.length > 1 ? t.options[lang] : t.get[lang]}</h2>
+        <p data-reveal>{s.packagesNote ? s.packagesNote[lang] : t.quote[lang]}</p>
+      </div>
+      <div class:list={['mt-8 grid gap-4', s.packages.length === 3 ? 'lg:grid-cols-3' : s.packages.length === 2 ? 'md:grid-cols-2' : '']}>
+        {s.packages.map((p) => (
+          <article class:list={['flex flex-col rounded-lg p-[clamp(1.5rem,2.5vw,2.25rem)]', p.highlight ? 'bg-ink text-paper' : 'ring-1 ring-line']} data-reveal>
+            <h3 class="text-h3">{p.name[lang]}</h3>
+            <ul class:list={['mt-6 grid gap-x-10 border-t pt-6', p.highlight ? 'border-paper/20 text-paper/85' : 'border-line text-ink-2', s.packages!.length === 1 ? 'md:grid-cols-2' : '']}>
+              {p.items[lang].map((item) => <li class="flex gap-3 py-1.5"><span aria-hidden="true" class:list={['mt-[0.62em] size-1.5 shrink-0 rounded-full', p.highlight ? 'bg-red' : 'bg-ink']}></span>{item}</li>)}
+            </ul>
+            <div class="mt-auto pt-10">
+              <a href={contact.bookingUrl} class:list={['btn', p.highlight ? 'btn-red' : 'btn-ghost']} data-cta={`option-${s.slug}`} target="_blank" rel="noopener">{t.request[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{floor.length > 0 && (
+  <section class="pt-[var(--section)]" aria-label={(s.galleryTitle ?? t.galleryH)[lang]}>
+    <div class="wrap pb-8"><h2 class="text-h1" data-split>{(s.galleryTitle ?? t.galleryH)[lang]}</h2></div>
+    <div class="gal px-[var(--gap-photo)]">
+      {floor.map((g, i) => (
+        <figure class:list={['g', galleryWide[i] && 'wide']} data-reveal>
+          <Image src={g} alt="" widths={[480, 800, 1200, 1600]} sizes={galleryWide[i] ? '100vw' : '50vw'} class="fill" data-parallax="5" />
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+{related.length > 0 && (
+  <section id="work" class="wrap py-[var(--section)]">
+    <div class="sec-head">
+      <h2 class="text-h2" data-split>{t.related[lang]}</h2>
+    </div>
+    <ul class="mt-8 grid gap-4 md:grid-cols-3">
+      {related.map((p) => (
+        <li data-reveal>
+          <a href={localize(`/projects/${p.slug}`, lang)} class="group block" data-cursor="view">
+            <div class="overflow-hidden" data-photo>
+              <Image src={p.cover.src} alt={p.cover.alt} widths={[480, 720, 960]} sizes="(min-width: 768px) 32vw, 92vw"
+                class="aspect-[4/5] w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]" />
+            </div>
+            <h3 class="mt-4 text-xl tracking-tight">{p[lang].title}</h3>
+            <p class="text-sm text-ink-3">{[p.client, p.year].filter(Boolean).join(' · ')}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<Faq items={s.faq} lang={lang} sub={s.faqSub} id={`faq-${s.slug}`} />
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="other-h">
+  <h2 id="other-h" class="text-h2" data-split>{t.other[lang]}</h2>
+  <ul class="acc mt-10" data-reveal>
+    {others.map((o, i) => {
+      const im = serviceImage(o, projects);
+      return (
+        <li class:list={['acc-item', i === 0 && 'is-open']}>
+          <a href={localize(o.path, lang)} class="acc-link">
+            <Image {...srcProps(im.src)} alt=""  widths={[480, 960, 1280]} sizes="(min-width: 768px) 50vw, 92vw" class="fill" />
+            <span class="acc-shade" aria-hidden="true"></span>
+            <span class="acc-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="acc-name">{serviceNames[o.slug][lang]} <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<CloseCta head={s.close?.head} sub={s.close?.sub} bg={s.close ? gallery.at(-1) : undefined} />
+
+<style>
+  .lead-strip { display: grid; grid-template-columns: 4fr 3fr 3fr; gap: var(--gap-photo); padding: var(--gap-photo) var(--gap-photo) 0; height: clamp(16rem, 36vw, 34rem); }
+  .ls { position: relative; overflow: hidden; margin: 0; }
+  .plan { display: grid; gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .plan-pic { aspect-ratio: 4 / 3; }
+  .aud { display: grid; gap: clamp(2rem, 4vw, 4rem); align-items: end; }
+  .aud-pic { aspect-ratio: 4 / 5; }
+  @media (min-width: 768px) {
+    .plan { grid-template-columns: 6fr 5fr; }
+    .aud { grid-template-columns: 7fr 4fr; }
+  }
+  @media (max-width: 767px) {
+    .lead-strip { grid-template-columns: 1fr 1fr; height: auto; }
+    .ls { aspect-ratio: 4 / 5; }
+    .ls:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  }
+  .shade {
+    background: linear-gradient(to top, rgb(34 28 24 / 0.82) 0%, rgb(34 28 24 / 0.35) 45%, rgb(34 28 24 / 0.1) 75%),
+      linear-gradient(to bottom, rgb(34 28 24 / 0.3), transparent 25%);
+  }
+  .statement { max-width: 24ch; font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.875rem, 1rem + 3.2vw, 4rem); line-height: 1.05; letter-spacing: -0.04em; }
+  .stats { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stat-num { font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 4vw, 6rem); line-height: 0.95; letter-spacing: -0.055em; }
+  .step-n { font-family: var(--font-heading); font-weight: 600; font-size: clamp(3rem, 2rem + 3vw, 5rem); line-height: 0.85; letter-spacing: -0.06em; }
+  .compare { border-radius: 1.25rem; overflow: hidden; box-shadow: inset 0 0 0 1px var(--color-line); }
+  .compare .row { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; gap: 1.5rem; padding: 1.25rem 1.5rem; border-top: 1px solid var(--color-line); }
+  .compare .row:first-child { border-top: 0; }
+  .compare .head { font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; }
+  .compare .lbl { color: var(--color-ink-3); }
+  .compare .b { color: var(--color-ink); }
+  .compare .row > span:not(.b):not(.lbl) { color: var(--color-ink-2); }
+  .compare .head .b, .compare .row .b { position: relative; }
+  .compare .row:not(.head) .b { font-weight: 500; }
+  @media (max-width: 767px) { .compare .row { grid-template-columns: 1fr; gap: 0.35rem; } .compare .head span:first-child { display: none; } }
+  .gal { display: grid; gap: var(--gap-photo); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 3; }
+  .g.wide { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+  @media (max-width: 639px) { .gal { grid-template-columns: 1fr; } .g { aspect-ratio: 4 / 3 !important; } }
+  .films :global(.film) { border-radius: 0; }
+  .films :global(.film)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(34 28 24 / 0.7), transparent 45%); }
+  .films :global(.film .play) { width: 6rem; height: 6rem; }
+  .tag { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; color: rgb(250 247 245 / 0.9); }
+  .acc { display: flex; gap: var(--gap-photo); height: clamp(22rem, 40vw, 34rem); }
+  .acc-item { flex: 1; min-width: 0; transition: flex-grow 0.9s var(--ease-out-expo); }
+  .acc-item.is-open { flex-grow: 4.5; }
+  .acc-link { position: relative; display: block; height: 100%; overflow: hidden; color: var(--color-paper); }
+  .acc-link :global(img) { transition: transform 1.4s var(--ease-out-expo); }
+  .acc-item.is-open .acc-link :global(img) { transform: scale(1.03); }
+  .acc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(34 28 24 / 0.75), rgb(34 28 24 / 0.1) 55%); }
+  .acc-n { position: absolute; top: 1.1rem; left: 1.25rem; font-family: var(--font-mono); font-size: 0.8125rem; }
+  .acc-name { position: absolute; left: 1.25rem; bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.25rem, 1rem + 1vw, 2rem); letter-spacing: -0.03em; white-space: nowrap; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.5s, transform 0.8s var(--ease-out-expo); }
+  .acc-name .arrow { display: inline-block; width: 0.7em; height: 0.7em; background: currentColor; font-size: 0; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 7h11M7.5 2.5 12 7l-4.5 4.5' fill='none' stroke='black' stroke-width='1.7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .acc-item.is-open .acc-name { opacity: 1; transform: none; transition-delay: 0.15s; }
+  @media (max-width: 767px) {
+    .acc { flex-direction: column; height: auto; }
+    .acc-item, .acc-item.is-open { flex: none; height: 9rem; }
+    .acc-name { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  // Other services: the strip under the pointer (or focus) opens.
+  document.querySelectorAll<HTMLElement>('.acc').forEach((acc) => {
+    const items = [...acc.querySelectorAll<HTMLElement>('.acc-item')];
+    const open = (el: HTMLElement) => items.forEach((x) => x.classList.toggle('is-open', x === el));
+    items.forEach((el) => {
+      el.addEventListener('pointerenter', () => open(el));
+      el.addEventListener('focusin', () => open(el));
+    });
+  });
+</script>

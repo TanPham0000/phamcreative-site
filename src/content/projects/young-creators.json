@@ -1,0 +1,77 @@
+{
+  "slug": "young-creators",
+  "draft": false,
+  "order": 8,
+  "featured": false,
+  "year": "2026",
+  "client": "",
+  "category": "Photography",
+  "credits": "Tân Pham",
+  "next": "horizon-2026",
+  "externalLink": null,
+  "cover": {
+    "src": "../../assets/projects/young-creators/cover-plePumcHI7ecfmcOKAATx7pCyZU.jpg",
+    "alt": "Presenter addressing the room at the Young Creators Build Weekend"
+  },
+  "gallery": [
+    {
+      "src": "../../assets/projects/young-creators/01-QwsDCigeZi4Gp4tIuSpTotbQ.jpg",
+      "alt": "Organiser presenting the Saturday agenda on screen at the Young Creators Build Weekend"
+    },
+    {
+      "src": "../../assets/projects/young-creators/02-Z9gIJ8o9l7jRIONcTPDlbC2ZkBk.jpg",
+      "alt": "Builders working together around a table with laptops during the Build Weekend"
+    },
+    {
+      "src": "../../assets/projects/young-creators/03-8UOermp6grBWYT74n3zke7Nt4.jpg",
+      "alt": "Team in discussion around a workspace table at the Young Creators Build Weekend"
+    },
+    {
+      "src": "../../assets/projects/young-creators/04-lJNpt9afwzbgcytNGclcuSUNnfA.jpg",
+      "alt": "Host addressing a full room of seated participants at the Build Weekend"
+    },
+    {
+      "src": "../../assets/projects/young-creators/05-TBdYbV4wbvFDiXBfaB5uRk0GI.jpg",
+      "alt": "Participants gathered on the steps outside the Build Weekend venue in Amsterdam"
+    },
+    {
+      "src": "../../assets/projects/young-creators/06-6eLTLPsnZVuq53OPLQubaZGRCW4.jpg",
+      "alt": "Speaker in conversation with seated participants beside a tall window"
+    },
+    {
+      "src": "../../assets/projects/young-creators/07-0YaXwmNcYVSROWgpiFCpbebMM.jpg",
+      "alt": "Two participants building at laptops in a busy working room"
+    },
+    {
+      "src": "../../assets/projects/young-creators/08-YmjdeK1IjaVLxKMJDpXMgrgI.jpg",
+      "alt": "Speaker presenting to participants in a bright room during the Build Weekend"
+    },
+    {
+      "src": "../../assets/projects/young-creators/09-7xw9DFAUoCdxQc1AmhVoJu63lDQ.jpg",
+      "alt": "Participant demoing a project on screen at the Build Weekend stage"
+    },
+    {
+      "src": "../../assets/projects/young-creators/10-Qs4y72bbXZGBmS5qTsUGhgiB9Do.jpg",
+      "alt": "Group photo of all Young Creators Build Weekend participants"
+    }
+  ],
+  "videos": [],
+  "en": {
+    "title": "Young Creators",
+    "description": "Capturing the mindset of a build weekend where a new wave of makers shipped ideas in days.",
+    "challenge": "A build weekend looks like people at laptops, which is the least interesting thing about it. The challenge was to photograph the mindset rather than the room: rapid experimentation, collaboration, community problem-solving. The coverage had to carry the energy of the weekend instead of a record of its schedule.",
+    "approach": "The Young Creators Build Weekend brought together a new wave of builders, designers, and developers to create and launch ideas in a few days, powered by tools from n8n, Lovable, Mollie, OpenAI, and Apify.\nRather than only documenting the event, the goal was to capture the mindset behind it: rapid experimentation, collaboration, and community-driven problem solving.",
+    "results": ""
+  },
+  "nl": {
+    "title": "Young Creators",
+    "description": "Een impressie van de mindset tijdens een buildweekend, waarin een nieuwe golf makers binnen enkele dagen ideeën wist te realiseren.",
+    "challenge": "Een buildweekend ziet eruit als mensen achter laptops, wat het minst interessante eraan is. De uitdaging was om de mindset te fotograferen in plaats van de ruimte: snel experimenteren, samenwerken en samen problemen oplossen als community. De fotoreportage moest de energie van het weekend overbrengen in plaats van alleen het programma vast te leggen.",
+    "approach": "Het Young Creators Build Weekend bracht een nieuwe generatie makers, ontwerpers en developers samen om binnen een paar dagen ideeën te creëren en te lanceren, met behulp van tools van n8n, Lovable, Mollie, OpenAI en Apify.\nHet doel was niet alleen om het evenement vast te leggen, maar vooral om de mentaliteit erachter te laten zien: snel experimenteren, samenwerken en samen als community problemen oplossen.",
+    "results": ""
+  },
+  "seo": {
+    "title": "Young Creators - PHAM. Creative",
+    "description": "Capturing the mindset of a build weekend where a new wave of makers shipped ideas in days."
+  }
+}

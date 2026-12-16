@@ -1,0 +1,67 @@
+---
+// Sticky call button, after the old site: appears once the hero is passed,
+// hides at the footer. Desktop: a small card bottom right with "Book a call"
+// and an email button. Phone: a full-width bar.
+import { contact, cta } from '../data/site';
+import { getLang } from '../i18n';
+const lang = getLang(Astro.url);
+---
+
+<div class="bookbar" data-bookbar aria-hidden="true">
+  <a href={contact.bookingUrl} class="book" data-cta="sticky" target="_blank" rel="noopener" tabindex="-1">
+    <span>{cta.book[lang]}</span>
+    <span class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    </span>
+  </a>
+  <a href={`mailto:${contact.email}`} class="mail" data-cta="sticky" tabindex="-1" aria-label={cta.email[lang]}>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>
+  </a>
+</div>
+
+<style>
+  .bookbar {
+    position: fixed;
+    right: var(--gutter);
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    gap: 0.4rem;
+    transform: translateY(160%);
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+  .bookbar[data-show] { transform: none; }
+  .book, .mail {
+    display: inline-flex;
+    align-items: center;
+    height: 3.5rem;
+    border-radius: 0.6rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 1px rgb(34 28 24 / 0.08), 0 14px 34px -14px rgb(34 28 24 / 0.45);
+  }
+  .book { gap: 0.9rem; padding: 0 0.5rem 0 1.1rem; font-family: var(--font-heading); font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; }
+  .ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.4rem; background: var(--color-red); color: var(--color-paper); transition: transform 0.5s var(--ease-out-expo); }
+  .book:hover .ico { transform: rotate(-8deg) scale(1.06); }
+  .mail { justify-content: center; width: 3.5rem; transition: background-color 0.3s, color 0.3s; }
+  .mail:hover { background: var(--color-ink); color: var(--color-paper); }
+  @media (max-width: 860px) {
+    .bookbar { left: var(--gutter); }
+    .book { flex: 1; justify-content: space-between; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bookbar]')!;
+  const links = bar.querySelectorAll('a');
+  const footer = document.querySelector('footer');
+  const update = () => {
+    const nearFooter = footer ? footer.getBoundingClientRect().top < innerHeight : false;
+    const show = scrollY > innerHeight * 0.8 && !nearFooter;
+    bar.toggleAttribute('data-show', show);
+    bar.setAttribute('aria-hidden', String(!show));
+    links.forEach((a) => (show ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+  };
+  addEventListener('scroll', update, { passive: true });
+  update();
+</script>

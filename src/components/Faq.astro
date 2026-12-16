@@ -1,0 +1,111 @@
+---
+// FAQ block, after tonmedia.com: a heading with who asks these, the first
+// answer open, four questions shown and a button for the rest. Native
+// <details>, so it works without scripts; the open animation is CSS only.
+import type { Lang } from '../i18n';
+import { contact, cta } from '../data/site';
+type T = { en: string; nl: string };
+interface Props { items: { q: T; a: T }[]; lang: Lang; sub?: T; show?: number; id?: string }
+const { items, lang, sub, show = 4, id = 'faq' } = Astro.props;
+const t = {
+  h: { en: 'Questions', nl: 'Vragen' },
+  sub: { en: 'What clients ask us most.', nl: 'Wat klanten ons het vaakst vragen.' },
+  all: { en: 'Show all {n} questions', nl: 'Toon alle {n} vragen' },
+  or: { en: ' or email ', nl: ' of mail ' },
+  still: { en: 'Something else?', nl: 'Iets anders?' },
+};
+const hidden = Math.max(0, items.length - show);
+---
+
+<section class="wrap pb-[var(--section)]" aria-labelledby={`${id}-h`}>
+  <div class="grid gap-10 md:grid-cols-12">
+    <div class="md:col-span-4">
+      <h2 id={`${id}-h`} class="text-h1" data-split>{t.h[lang]}</h2>
+      <p class="mt-4 max-w-[30ch] text-lead text-ink-2" data-reveal>{(sub ?? t.sub)[lang]}</p>
+      <p class="mt-8 text-ink-2" data-reveal>
+        {t.still[lang]}{' '}
+        <a href={contact.bookingUrl} class="link text-ink" data-cta={`${id}-book`} target="_blank" rel="noopener">{cta.book[lang]}</a>
+        {t.or[lang]}
+        <a href={`mailto:${contact.email}`} class="link text-ink" data-cta={`${id}-mail`}>{contact.email}</a>.
+      </p>
+    </div>
+    <div class="faq-list md:col-span-7 md:col-start-6" data-faq>
+      {items.map((f, i) => (
+        <details class="qa" open={i === 0} hidden={i >= show}>
+          <summary>
+            <span class="q">{f.q[lang]}</span><span class="pm" aria-hidden="true"></span>
+          </summary>
+          <div class="a-wrap" data-faq-a><p class="a">{f.a[lang]}</p></div>
+        </details>
+      ))}
+      {hidden > 0 && (
+        <button type="button" class="more" data-faq-more>
+          <span class="pm" aria-hidden="true"></span>{t.all[lang].replace('{n}', String(items.length))}
+        </button>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-list { border-top: 1px solid var(--color-line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.4rem 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .q { font-family: var(--font-heading); font-weight: 600; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.02em; transition: color 0.3s; }
+  summary:hover .q { color: var(--color-red); }
+  .a { max-width: 60ch; padding-bottom: 1.5rem; color: var(--color-ink-2); }
+  /* The answer folds open from its top edge, like a card turning down. */
+  /* Unfold (script below): the row opens up and the answer folds down from its top edge. */
+  .qa { border-bottom: 1px solid var(--color-line); }
+  .a-wrap { overflow: hidden; perspective: 1000px; }
+  .a { transform-origin: 50% 0; }
+  /* Plus in a circle that turns into a red minus. */
+  .pm { position: relative; flex: none; width: 2rem; height: 2rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); transition: background-color 0.3s, box-shadow 0.3s; }
+  .pm::before, .pm::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0.75rem; height: 1.5px; background: currentColor; translate: -50% -50%; transition: rotate 0.4s var(--ease-out-expo), opacity 0.3s; }
+  .pm::after { rotate: 90deg; }
+  .qa[open] .pm { background: var(--color-red); box-shadow: none; color: var(--color-paper); }
+  .qa[open] .pm::after { rotate: 0deg; opacity: 0; }
+  summary:hover .pm { box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .more { display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; font-family: var(--font-heading); font-weight: 600; color: var(--color-ink); }
+  .more:hover { color: var(--color-red); }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Click a question: the row grows open and the answer unfolds from the
+  // top like a card turning down. Closing folds it back up.
+  document.querySelectorAll<HTMLDetailsElement>('[data-faq] .qa').forEach((d) => {
+    const wrap = d.querySelector<HTMLElement>('[data-faq-a]')!;
+    const a = wrap.firstElementChild as HTMLElement;
+    let busy = false;
+    d.querySelector('summary')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      const done = () => { busy = false; };
+      if (!d.open) {
+        d.open = true;
+        if (still) return done();
+        gsap.timeline({ onComplete: () => { gsap.set(wrap, { clearProps: 'height' }); done(); } })
+          .fromTo(wrap, { height: 0 }, { height: 'auto', duration: 0.6, ease: 'expo.out' })
+          .fromTo(a, { rotateX: -90, opacity: 0, y: -8 }, { rotateX: 0, opacity: 1, y: 0, duration: 0.85, ease: 'expo.out' }, 0);
+      } else {
+        if (still) { d.open = false; return done(); }
+        gsap.timeline({ onComplete: () => { d.open = false; gsap.set([wrap, a], { clearProps: 'all' }); done(); } })
+          .to(a, { rotateX: -70, opacity: 0, duration: 0.35, ease: 'power2.in' })
+          .to(wrap, { height: 0, duration: 0.45, ease: 'expo.inOut' }, 0.05);
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach((list) => {
+    list.querySelector('[data-faq-more]')?.addEventListener('click', (e) => {
+      const more = [...list.querySelectorAll<HTMLElement>('.qa[hidden]')];
+      more.forEach((d) => (d.hidden = false));
+      if (!still) gsap.from(more, { opacity: 0, y: 16, duration: 0.6, stagger: 0.06, ease: 'expo.out' });
+      (e.currentTarget as HTMLElement).remove();
+    });
+  });
+</script>

@@ -1,0 +1,110 @@
+---
+// Services overview: one full-screen photo card per service, pinned so each
+// slides over the last (Tom Carder). No prices.
+import { Image } from 'astro:assets';
+import CloseCta from './CloseCta.astro';
+import cover from '../assets/sections/services-hero.jpg';
+import { getProjects } from '../lib/projects';
+import { servicePages, serviceGroups } from '../data/services';
+import { serviceNames } from '../data/service-names';
+import { localize, type Lang } from '../i18n';
+import { serviceImage, srcProps } from '../lib/service-image';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const projects = await getProjects();
+
+const t = {
+  h1: { en: 'Services', nl: 'Diensten' },
+  sub: {
+    en: 'Just photo, just video, or a full production. For events, and for brands all year round.',
+    nl: 'Alleen foto, alleen video, of een complete productie. Voor events, en het hele jaar door voor merken.',
+  },
+  view: { en: 'View service', nl: 'Bekijk dienst' },
+  tag: { en: 'One team, full coverage', nl: 'Eén team, alles gedekt' },
+  alt: { en: 'A videographer filming an interview outdoors at golden hour', nl: 'Een videograaf filmt een interview buiten tijdens het gouden uur' },
+};
+
+const items = servicePages.map((s, i) => {
+  const img = serviceImage(s, projects);
+  const includes = (s.packages?.[0]?.items[lang] ?? []).slice(0, 4);
+  return { s, img, includes, n: String(i + 1).padStart(2, '0') };
+});
+---
+
+<section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+  <div class="absolute inset-0 -z-10" data-hero-media>
+    <Image src={cover} alt={t.alt[lang]} layout="full-width" priority class="fill" />
+  </div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="wrap pb-10 md:pb-14">
+    <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
+    <div class="grid gap-6 md:grid-cols-12 md:items-end">
+      <h1 class="text-display md:col-span-6" data-split>{t.h1[lang]}</h1>
+      <p class="text-lead !leading-[1.26] text-paper/90 md:col-span-5 md:col-start-8" data-hero-intro>{t.sub[lang]}</p>
+    </div>
+    <div class="mt-10 grid gap-4 border-t border-paper/25 pt-5 text-paper/90 md:grid-cols-[auto_1fr] md:gap-x-8" data-hero-intro>
+      {serviceGroups.map((g) => (
+        <>
+          <p class="tag-mono text-paper/70">[ {g.label[lang]} ]</p>
+          <ol class="flex flex-wrap gap-x-6 gap-y-2">
+            {items.filter(({ s }) => s.group === g.id).map(({ s, n }) => (
+              <li><a href={`#${s.slug}`} class="link"><span class="font-mono text-sm tabular-nums text-paper/70">{n}</span> {serviceNames[s.slug][lang]}</a></li>
+            ))}
+          </ol>
+        </>
+      ))}
+    </div>
+  </div>
+</section>
+
+<div>
+  {items.map(({ s, img, includes, n }, i) => (
+    <article id={s.slug} class="card" data-pin-stack>
+      <div class="inner grain" data-pin-inner>
+        <a href={localize(s.path, lang)} class="photo" data-cursor="view" tabindex="-1" aria-hidden="true">
+          <Image {...srcProps(img.src)} alt=""  widths={[640, 960, 1280, 1920, 2048]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} class="fill" />
+        </a>
+        <div class="shade" aria-hidden="true"></div>
+        <div class="dim" data-stack-dim aria-hidden="true"></div>
+        <div class="content">
+          <div class="min-w-0">
+            <p class="text-sm tabular-nums text-paper/70">{n} · {serviceGroups.find((g) => g.id === s.group)!.label[lang]}</p>
+            <h2 class="mt-2 text-h1"><a href={localize(s.path, lang)}>{serviceNames[s.slug][lang]}</a></h2>
+            <p class="mt-4 max-w-[44ch] text-lead text-paper/85">{s.title[lang]} {s.intro[lang].split('. ')[0]}.</p>
+          </div>
+          <div class="side">
+            {includes.length > 0 && (
+              <ul class="includes">{includes.map((x) => <li>{x}</li>)}</ul>
+            )}
+            <a href={localize(s.path, lang)} class="btn btn-light">{t.view[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </article>
+  ))}
+</div>
+
+<div class="pt-[var(--section)]"><CloseCta /></div>
+
+<style>
+  .hub-shade { background: linear-gradient(to top, rgb(34 28 24 / 0.85) 0%, rgb(34 28 24 / 0.35) 45%, rgb(34 28 24 / 0.1) 75%), linear-gradient(to bottom, rgb(34 28 24 / 0.3), transparent 25%); }
+  .card { position: sticky; top: 0; height: 100svh; min-height: 540px; margin-bottom: var(--gap-photo); scroll-margin-top: 0; }
+  .inner { position: relative; height: 100%; overflow: hidden; color: var(--color-paper); isolation: isolate; transform-origin: 50% 0; will-change: transform; }
+  .photo { position: absolute; inset: 0; z-index: -2; }
+  .dim { position: absolute; inset: 0; z-index: 2; background: var(--color-ink); opacity: 0; pointer-events: none; }
+  .shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to right, rgb(34 28 24 / 0.8), rgb(34 28 24 / 0.3) 45%, rgb(34 28 24 / 0.25) 65%, rgb(34 28 24 / 0.7)); }
+  /* Text sits middle left, where the eye lands, not at the bottom edge. */
+  /* The whole card is one link: clicks on the text fall through to the photo link underneath. */
+  .content { pointer-events: none; }
+  .content a { pointer-events: auto; }
+  .inner:hover .btn::before { transform: translate(-50%, -50%) scale(1); }
+  .inner:hover .btn { color: var(--color-paper); }
+  .content { position: absolute; inset: var(--nav-h) 0 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 2rem; padding: clamp(1.25rem, 3vw, 2.75rem); }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 1.25rem; }
+  .includes { display: grid; gap: 0.35rem; text-align: right; color: rgb(250 247 245 / 0.85); font-size: 0.9375rem; }
+  @media (max-width: 767px) {
+    .side { align-items: flex-start; }
+    .includes { display: none; }
+  }
+</style>

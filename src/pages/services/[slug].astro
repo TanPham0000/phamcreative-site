@@ -1,0 +1,15 @@
+---
+import { serviceNames } from '../../data/service-names';
+import { service as serviceLd, faqPage, breadcrumbs } from '../../lib/schema';
+import Base from '../../layouts/Base.astro';
+import ServicePage from '../../components/ServicePage.astro';
+import { servicePages } from '../../data/services';
+
+export function getStaticPaths() {
+  return servicePages.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+const { service } = Astro.props;
+---
+<Base title={service.seo.title.en} description={service.seo.description.en} schema={[serviceLd(service, 'en'), faqPage(service.faq, 'en'), breadcrumbs([{ name: 'Services', path: '/services' }, { name: serviceNames[service.slug]?.en ?? service.title.en, path: service.path }], 'en')]}>
+  <ServicePage service={service} lang="en" />
+</Base>

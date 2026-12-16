@@ -1,0 +1,143 @@
+---
+// Footer after the old phamcreative.nl footer: a near-black band with
+// four quiet columns, the PHAM. wordmark across the full width in a
+// shade just above the background, and the pronunciation line.
+// The cursor turns red over it.
+import Wordmark from './Wordmark.astro';
+import { contact, nav } from '../data/site';
+import { servicePages, serviceGroups } from '../data/services';
+import { serviceNames } from '../data/service-names';
+import { getLang, localize } from '../i18n';
+import { getImage } from 'astro:assets';
+import { getProjects } from '../lib/projects';
+
+// Photos for the trail that follows the cursor over the wordmark.
+const trail = await Promise.all(
+  (await getProjects()).flatMap((p) => [p.cover.src, p.gallery[2]?.src].filter(Boolean)).slice(0, 18)
+    .map((src) => getImage({ src: src!, width: 420, format: 'webp', quality: 70 }).then((r) => r.src)),
+);
+
+const lang = getLang(Astro.url);
+const year = new Date().getFullYear();
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const other = lang === 'en' ? 'nl' : 'en';
+const t = {
+  contact: { en: 'Contact', nl: 'Contact' },
+  follow: { en: 'Follow us', nl: 'Volg ons' },
+  navigation: { en: 'Navigation', nl: 'Navigatie' },
+  services: { en: 'Services', nl: 'Diensten' },
+  terms: { en: 'Terms & conditions', nl: 'Algemene voorwaarden' },
+  privacy: { en: 'Privacy & cookies', nl: 'Privacy & cookies' },
+  cookies: { en: 'Cookie settings', nl: 'Cookie-instellingen' },
+  rights: { en: 'All rights reserved.', nl: 'Alle rechten voorbehouden.' },
+  say: { en: 'Pronunciation: /fɑːm/ Sounds like: “Fam”', nl: 'Uitspraak: /fɑːm/ Klinkt als: “Fam”' },
+};
+---
+
+<footer class="foot overflow-hidden" data-footer>
+  <div class="wrap grid gap-x-8 gap-y-12 pt-[clamp(3rem,6vw,5rem)] text-[1.0625rem] sm:grid-cols-2 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="lbl">{t.contact[lang]}</p>
+      <a href={`mailto:${contact.email}`} data-cta="footer" class="fl text-paper">{contact.email}</a>
+      <p class="mt-1"><a class="fl" href={localize('/terms', lang)}>{t.terms[lang]}</a></p>
+    </div>
+    <div class="lg:col-span-2">
+      <p class="lbl">{t.follow[lang]}</p>
+      <ul>
+        <li><a class="fl" href={contact.instagram} rel="noopener" target="_blank">Instagram</a></li>
+        <li><a class="fl" href={contact.linkedin} rel="noopener" target="_blank">LinkedIn</a></li>
+      </ul>
+    </div>
+    <nav class="grid grid-cols-2 gap-8 lg:col-span-4" aria-label="Footer">
+      <div>
+        <p class="lbl">{t.navigation[lang]}</p>
+        <ul>
+          <li><a class="fl" href={localize('/', lang)}>Home</a></li>
+          {nav.map((n) => <li><a class="fl" href={localize(n.href, lang)}>{n.label[lang]}</a></li>)}
+          <li><a class="fl" href={localize(path, other)} hreflang={other}>{other === 'nl' ? 'Nederlands' : 'English'}</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="lbl">{t.services[lang]}</p>
+        <ul>
+          {serviceGroups.map((g, gi) => (
+            <>
+              <li class:list={['grp', { 'mt-3': gi > 0 }]}>{g.label[lang]}</li>
+              {servicePages.filter((s) => s.group === g.id).map((s) => <li><a class="fl" href={localize(s.path, lang)}>{serviceNames[s.slug][lang]}</a></li>)}
+            </>
+          ))}
+        </ul>
+      </div>
+    </nav>
+    <div class="legal lg:col-span-2">
+      <p><a class="fl" href={localize('/privacy', lang)}>{t.privacy[lang]}</a></p>
+      <p><button type="button" class="fl" data-cookie-open>{t.cookies[lang]}</button></p>
+      <p class="mt-3">KvK {contact.kvk}<br />BTW {contact.vat}</p>
+      <p class="mt-3">{year} ® PHAM. Creative</p>
+    </div>
+  </div>
+
+  <div class="mark px-[clamp(0.5rem,1vw,0.875rem)] pt-[clamp(3rem,8vw,7rem)]" data-footer-mark data-trail={JSON.stringify(trail)}>
+    <Wordmark class="w-full" />
+  </div>
+
+  <div class="wrap pb-8 pt-6 text-center">
+    <p class="text-[1.0625rem] text-paper">{t.say[lang]}</p>
+    <p class="mt-1 font-mono text-sm text-paper/70">Copyright © {contact.founded}–{year} <b class="font-heading font-semibold text-paper">PHAM. Creative</b>. {t.rights[lang]}</p>
+  </div>
+</footer>
+
+<style>
+  .foot { background: #110e0c; color: rgb(250 247 245 / 0.92); }
+  .lbl { margin-bottom: 0.6rem; color: rgb(250 247 245 / 0.6); }
+  .foot ul { display: grid; gap: 0.2rem; }
+  .legal { color: rgb(250 247 245 / 0.75); line-height: 1.4; }
+  /* Underline draws in from the left and leaves to the right. */
+  .fl { background: linear-gradient(var(--color-red), var(--color-red)) 100% 100% / 0 1.5px no-repeat; transition: background-size 0.6s var(--ease-out-expo), color 0.3s; }
+  .fl:hover { background-position: 0 100%; background-size: 100% 1.5px; color: var(--color-paper); }
+  .mark { position: relative; overflow: hidden; color: #2a2420; }
+  .mark :global(.trail) { position: absolute; z-index: 2; width: clamp(8rem, 13vw, 13rem); aspect-ratio: 4 / 5; object-fit: cover; pointer-events: none; translate: -50% -50%; border-radius: 2px; }
+  .mark :global(svg) { transition: color 0.8s var(--ease-out-expo); }
+  @media (max-width: 767px) { .foot { padding-bottom: 5rem; } }
+  :global(.cursor.on-dark)::before { background: var(--color-red); box-shadow: none; }
+  .grp { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.6; }
+</style>
+
+<script>
+  const foot = document.querySelector('[data-footer]');
+  const cursor = () => document.querySelector('.cursor');
+  foot?.addEventListener('pointerenter', () => cursor()?.classList.add('on-dark'));
+  foot?.addEventListener('pointerleave', () => cursor()?.classList.remove('on-dark'));
+
+  // Image trail: moving over the wordmark drops project photos that pop in
+  // and fade away behind the cursor.
+  import { gsap } from 'gsap';
+  const mark = document.querySelector<HTMLElement>('[data-footer-mark]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (mark && fine) {
+    const srcs: string[] = JSON.parse(mark.dataset.trail || '[]');
+    let n = 0, lx = 0, ly = 0, warmed = false;
+    mark.addEventListener('pointerenter', () => {
+      if (warmed) return;
+      warmed = true;
+      srcs.forEach((s) => { new Image().src = s; });
+    });
+    mark.addEventListener('pointermove', (e) => {
+      if (!srcs.length) return;
+      const r = mark.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (Math.hypot(x - lx, y - ly) < 90) return;
+      lx = x; ly = y;
+      const img = document.createElement('img');
+      img.className = 'trail';
+      img.alt = '';
+      img.src = srcs[n++ % srcs.length];
+      img.style.left = `${x}px`;
+      img.style.top = `${y}px`;
+      mark.appendChild(img);
+      gsap.timeline({ onComplete: () => img.remove() })
+        .fromTo(img, { scale: 0.4, opacity: 0, rotate: gsap.utils.random(-8, 8) }, { scale: 1, opacity: 1, duration: 0.5, ease: 'expo.out' })
+        .to(img, { scale: 0.85, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.45');
+    });
+  }
+</script>

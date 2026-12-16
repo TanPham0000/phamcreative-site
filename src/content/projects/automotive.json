@@ -1,0 +1,81 @@
+{
+  "slug": "automotive",
+  "draft": false,
+  "order": 11,
+  "featured": false,
+  "year": "2024-2025",
+  "client": "IAMS",
+  "category": "Photography",
+  "credits": "Tân Pham",
+  "next": "indian-motorcycles",
+  "externalLink": null,
+  "cover": {
+    "src": "../../assets/projects/automotive/cover-gcgK8K6euD2uLK4Q0PplMWEGQ.jpg",
+    "alt": "Supercar with dihedral doors raised under red lighting in an industrial hall"
+  },
+  "gallery": [
+    {
+      "src": "../../assets/projects/automotive/01-S0M9op6b9YGjo8eJ3eXrCVJve0.jpg",
+      "alt": "Sports car lit up inside an industrial hall with onlookers alongside"
+    },
+    {
+      "src": "../../assets/projects/automotive/02-vsQ4XrNajf4RJprQBHXm6BocOQ.jpg",
+      "alt": "Close-up of a red Ferrari engine cover with a white racing stripe"
+    },
+    {
+      "src": "../../assets/projects/automotive/03-pRCuZ88gLNsfGGV9qEMOfA4D6U.jpg",
+      "alt": "Wide view of the exhibition hall at IAMS filled with classic and modern cars"
+    },
+    {
+      "src": "../../assets/projects/automotive/04-t4rnxd5RbxOt9xzhiRBJLmASM.jpg",
+      "alt": "Crowd gathered around an orange supercar on the show floor at IAMS"
+    },
+    {
+      "src": "../../assets/projects/automotive/05-RbJo7tJCOyDoIRFWzVmVSopMl68.jpg",
+      "alt": "Low-light detail of a dark supercar's front wing and headlight"
+    },
+    {
+      "src": "../../assets/projects/automotive/06-1y3GOE8cNlOKskQLLesUV4Kvmps.jpg",
+      "alt": "Rear light bar of a dark sports car glowing under warm venue lighting"
+    },
+    {
+      "src": "../../assets/projects/automotive/07-wuCtMErfBPWIew64lc2o11fIhAk.jpg",
+      "alt": "Silver sports car on a Next Level Cars display stand"
+    },
+    {
+      "src": "../../assets/projects/automotive/08-9wNiijibFwILZy6bTHIGIRD86M.jpg",
+      "alt": "White BMW estate driving a tree-lined road, panning shot"
+    },
+    {
+      "src": "../../assets/projects/automotive/09-4YiMmbxaVY3npkynXBhgfpNQzTU.jpg",
+      "alt": "White BMW coupe parked in front of a classical building facade"
+    },
+    {
+      "src": "../../assets/projects/automotive/10-BQ7UWAgtFplZFVEhi5vv51EP8.jpg",
+      "alt": "Motorcyclist leaning through a sunlit mountain bend"
+    },
+    {
+      "src": "../../assets/projects/automotive/11-QbuwvWed6dWFYmIiJMg7nK9JE.jpg",
+      "alt": "Motorcyclist cornering on a forested mountain road"
+    }
+  ],
+  "videos": [],
+  "en": {
+    "title": "Automotive",
+    "description": "A collection of the best pictures from IAMS and various other events and private shoots.",
+    "challenge": "Motorsport gives you no second take: the light, the car and the moment align once. Shot across IAMS and a run of other events and private commissions, the challenge was consistency: building a body of work that holds together as one visual language across different cars, venues and conditions.",
+    "approach": "Cars sell on detail and on presence, so the sets mix both. On the IAMS floor at RAI Amsterdam we shot the hall wide, then worked in close on the crowds around the cars. For private commissions we used the location: a supercar under red light in an industrial hall, a BMW against a classical facade, panning shots on open road and riders through mountain bends. Low-light details tie it together: headlights, engine covers and light bars.",
+    "results": ""
+  },
+  "nl": {
+    "title": "Automotive",
+    "description": "Een verzameling van de beste foto's van IAMS en verschillende andere evenementen en privéshoots.",
+    "challenge": "In de autosport krijg je geen tweede kans: het licht, de auto en het moment vallen maar één keer samen. Deze serie is gefotografeerd tijdens IAMS, een aantal andere evenementen en privéopdrachten. De uitdaging was consistentie: een oeuvre opbouwen dat samenhangt als één visuele taal, ondanks verschillende auto's, locaties en omstandigheden.",
+    "approach": "Auto's verkopen op detail en op uitstraling, dus de sets combineren beide. Op de IAMS-vloer in de RAI Amsterdam hebben we de hal breed in beeld gebracht en daarna ingezoomd op het publiek rond de auto's. Voor particuliere opdrachten gebruikten we de locatie: een supercar onder rood licht in een industriële hal, een BMW voor een klassieke gevel, meebewegende opnamen (panning shots) op open weg en motorrijders door bergbochten. Details bij weinig licht brengen alles samen: koplampen, motorkappen en lichtbalken.",
+    "results": ""
+  },
+  "seo": {
+    "title": "PHAM. Creative | Event Content & Video Production Agency Amsterda",
+    "description": "PHAM. Creative documents trade fairs, \nconferences, and B2B events across the Netherlands. \nPhotography and video with same-day delivery. Based in Amsterdam."
+  }
+}
