@@ -400,24 +400,5 @@ const t = {
       });
     });
     items.addEventListener('mouseleave', () => gsap.to(hl, { opacity: 0, duration: 0.3, ease: 'power2.out' }));
-
-    // Scroll: the bar slides away while you read down the page and comes
-    // back the moment you scroll up. Never while the menu is open.
-    let last = scrollY;
-    let hidden = false;
-    const show = (on: boolean) => {
-      if (on === !hidden) return;
-      hidden = !on;
-      gsap.to(root, { y: on ? 0 : -110, duration: on ? 0.7 : 0.5, ease: on ? 'expo.out' : 'power2.in', overwrite: 'auto' });
-    };
-    addEventListener('scroll', () => {
-      const y = scrollY;
-      const d = y - last;
-      if (Math.abs(d) < 6) return;
-      last = y;
-      if (isOpen() || y < 160) show(true);
-      else show(d < 0);
-    }, { passive: true });
-    root.addEventListener('focusin', () => show(true));
   }
 </script>
