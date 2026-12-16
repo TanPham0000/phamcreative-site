@@ -101,7 +101,7 @@ export const services: Service[] = [
 
 export const moreServices: { href: string; label: T }[] = [
   { href: '/services/stands', label: { en: 'Trade fair stands', nl: 'Content voor beursstands' } },
-  { href: '/services/multicam', label: { en: 'Multicam talks', nl: 'Multicam talks' } },
+  { href: '/services/multicam', label: { en: 'Talk recordings', nl: 'Talkregistraties' } },
   { href: '/services/retainer', label: { en: 'Monthly content', nl: 'Maandelijkse content' } },
 ];
 

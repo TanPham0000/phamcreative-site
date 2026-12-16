@@ -142,7 +142,7 @@ export const servicePages: ServicePage[] = [
           en: 'Portraits and office photos for your image bank, outside of events.',
           nl: 'Portretten en sfeerfoto’s voor je beeldbank, los van events.',
         },
-        link: { href: '/services/image-bank', label: { en: 'Image bank photography', nl: 'Beeldbankfotografie' } },
+        link: { href: '/services/image-bank', label: { en: 'Image bank', nl: 'Beeldbank' } },
       },
     ],
     packages: [

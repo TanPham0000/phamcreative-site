@@ -30,7 +30,18 @@ const processImgs = [p1, p2, p3, p4, p5];
 const crew = team.filter((m) => m.crew);
 const partners = team.filter((m) => !m.crew);
 // Travel has its own page but stays off the home bands, which are about events.
-const rows = servicePages.filter((s) => !['travel', 'image-bank'].includes(s.slug)).map((s) => ({ s, img: serviceImage(s, projects), line: s.intro[lang].split('. ')[0] + '.' }));
+// One plain line per service tile: what you get, nothing more.
+const tileLines: Record<string, { en: string; nl: string }> = {
+  photography: { en: 'Photos of your conference, trade fair or company event.', nl: 'Foto’s van je congres, beurs of bedrijfsevent.' },
+  videography: { en: 'Aftermovies, interviews and short clips of your event.', nl: 'Aftermovies, interviews en korte clips van je event.' },
+  stands: { en: 'Photo and video of your stand and the people on it.', nl: 'Foto en video van je stand en de mensen erop.' },
+  newsroom: { en: 'Photos and clips, edited and posted during your event.', nl: 'Foto’s en clips, gemonteerd en gedeeld tijdens je event.' },
+  multicam: { en: 'Every talk filmed from three angles, one film per speaker.', nl: 'Elke talk gefilmd vanuit drie hoeken, één film per spreker.' },
+  retainer: { en: 'Photo and video for your channels, every month.', nl: 'Foto en video voor je kanalen, elke maand.' },
+  'image-bank': { en: 'Team portraits and office photos for your employer branding.', nl: 'Teamportretten en kantoorfoto’s voor je employer branding.' },
+  travel: { en: 'Photo and video for travel agencies, shot on the trip itself.', nl: 'Foto en video voor reisbureaus, gemaakt op de reis zelf.' },
+};
+const rows = servicePages.map((s) => ({ s, img: serviceImage(s, projects), line: tileLines[s.slug]?.[lang] ?? s.intro[lang] }));
 
 const t = {
   work: { en: 'Selected projects', nl: 'Uitgelichte projecten' },
@@ -72,12 +83,12 @@ const t = {
       <li>
         <a href={localize(s.path, lang)} class="band grain group" data-cursor="view">
           <div class="band-media" aria-hidden="true">
-            <Image {...srcProps(img.src)} alt=""  widths={[480, 720, 960, 1280]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" loading="lazy" class="fill" data-parallax="6" />
+            <Image {...srcProps(img.src)} alt=""  widths={[480, 720, 960, 1280]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" loading="lazy" class="fill" data-parallax="6" />
           </div>
           <div class="band-shade" aria-hidden="true"></div>
           <div class="band-text">
-            <h3 class="text-h2">{serviceNames[s.slug][lang]}</h3>
-            <p class="band-line max-w-[44ch] text-paper/85">{line}</p>
+            <h3 class="text-h3">{serviceNames[s.slug][lang]}</h3>
+            <p class="band-line mt-2 max-w-[34ch] text-sm leading-snug text-paper/85">{line}</p>
           </div>
           <span class="band-go" aria-hidden="true"><span class="ico-arrow"></span></span>
         </a>
@@ -163,16 +174,15 @@ const t = {
   /* Services as a grid of photo tiles: name at the bottom, one line on hover. */
   .tiles { display: grid; gap: var(--gap-photo); padding-inline: var(--gap-photo); grid-template-columns: 1fr; }
   @media (min-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
-  .band { position: relative; display: block; aspect-ratio: 4 / 5; max-height: 34rem; width: 100%; overflow: hidden; color: var(--color-paper); isolation: isolate; }
+  @media (min-width: 1024px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+  .band { position: relative; display: block; aspect-ratio: 3 / 4; max-height: 30rem; width: 100%; overflow: hidden; color: var(--color-paper); isolation: isolate; }
   @media (max-width: 639px) { .band { aspect-ratio: 4 / 3; } }
   .band-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
   .band-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(34 28 24 / 0.88), rgb(34 28 24 / 0.35) 45%, rgb(34 28 24 / 0.05) 75%); transition: background-color 0.8s var(--ease-out-expo); }
   .band:hover .band-shade { background-color: rgb(34 28 24 / 0.15); }
   .band-text { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(1.25rem, 2.2vw, 2rem); }
-  .band-line { margin-top: 0.5rem; opacity: 0; transform: translateY(12px); transition: opacity 0.6s var(--ease-out-expo), transform 0.8s var(--ease-out-expo); }
-  .band:hover .band-line, .band:focus-visible .band-line { opacity: 1; transform: none; }
-  @media (hover: none) { .band-line { opacity: 1; transform: none; } }
+  /* The line is always shown: you should know what a service is without hovering. */
+  .band-line { margin-top: 0.5rem; }
   .band-go { position: absolute; right: clamp(1rem, 1.8vw, 1.5rem); top: clamp(1rem, 1.8vw, 1.5rem); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgb(250 247 245 / 0.18); box-shadow: inset 0 0 0 1px rgb(250 247 245 / 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--color-paper); transition: background-color 0.5s var(--ease-out-expo), transform 0.7s var(--ease-out-expo); }
   .band-go .ico-arrow { width: 1rem; height: 1rem; transition: transform 0.6s var(--ease-out-expo); }
   .band:hover .band-go { background: var(--color-red); box-shadow: none; transform: scale(1.08); }

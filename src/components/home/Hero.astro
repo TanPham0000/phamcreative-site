@@ -24,11 +24,11 @@ const slides = [
 ];
 
 const t = {
-  h1: { en: 'Visual Stories, Crafted to Be Remembered', nl: 'Visuele verhalen, gemaakt om te blijven' },
+  h1: { en: 'Visual Stories, Crafted to Be Remembered', nl: 'Visual Stories, Crafted to Be Remembered' },
   tag: { en: 'Based in Amsterdam, working across Europe', nl: 'Gevestigd in Amsterdam, actief in heel Europa' },
   sub: {
-    en: 'Event photo and video for trade fairs and conferences. Commercial photography and cinematic video for brands, creatives, and modern businesses that value detail, emotion, and clarity.',
-    nl: 'Eventfoto en -video voor beurzen en congressen. Commerciële fotografie en filmische video voor merken, creatieven en moderne bedrijven die waarde hechten aan detail, emotie en helderheid.',
+    en: 'Event photo and video for trade fairs and conferences.',
+    nl: 'Eventfoto en -video voor beurzen en congressen.',
   },
   work: { en: 'See projects', nl: 'Bekijk projecten' },
 };
@@ -46,10 +46,10 @@ const t = {
 
   <div class="wrap pb-10 md:pb-14">
     <p class="tag-mono mb-6 text-paper/90" data-hero-intro>[ {t.tag[lang]} ]</p>
-    <h1 class="hero-title max-w-[18ch]" data-split>{t.h1[lang]}</h1>
+    <h1 class="hero-title max-w-[18ch]" lang="en" data-split>{t.h1[lang]}</h1>
 
     <div class="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-      <p class="max-w-[52ch] text-lead !leading-[1.35] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
+      <p class="max-w-[40ch] text-lead !leading-[1.35] text-paper/90" data-hero-intro>{t.sub[lang]}</p>
       <div class="flex flex-wrap gap-2" data-hero-intro>
         <a href={contact.bookingUrl} class="btn btn-light" data-cta="hero" target="_blank" rel="noopener">
           {cta.book[lang]} <span class="arrow" aria-hidden="true">→</span>
