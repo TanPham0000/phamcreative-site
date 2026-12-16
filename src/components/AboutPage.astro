@@ -1,9 +1,8 @@
 ---
 // About, Tân's pick from the five layouts: the Manifesto (option 3) with the
 // polaroids from the Crew strip (option 5). Big title, a pinned manifesto
-// that fills in as you scroll with crew photos drifting past, a line on
-// where we work, the crew in black and white turning to colour on hover,
-// partners, polaroids of where you will find us, clients, closing call.
+// that fills in as you scroll with crew photos drifting past, the crew in
+// black and white turning to colour on hover, partners, polaroids of where you will find us, clients, closing call.
 import { Image } from 'astro:assets';
 import ClientGrid from './ClientGrid.astro';
 import CloseCta from './CloseCta.astro';
@@ -43,7 +42,6 @@ const t = {
     en: 'An event happens once. Everyone who missed it sees it through what we shot.',
     nl: 'Een event gebeurt één keer. Iedereen die er niet was, ziet het door wat wij vastleggen.',
   },
-  europe: { en: 'Available across Europe.', nl: 'Beschikbaar in heel Europa.' },
   crewH: { en: 'The crew', nl: 'De crew' },
   crewP: { en: 'Photographers, filmmakers and editors who know trade fair halls and conference stages.', nl: 'Fotografen, filmmakers en editors die beurshallen en congrespodia kennen.' },
   partnersH: { en: 'Partners', nl: 'Partners' },
@@ -94,9 +92,6 @@ const snaps = [
   </div>
 </section>
 
-<section class="wrap pb-[var(--section)]">
-  <p class="text-h2" data-reveal>{t.europe[lang]}</p>
-</section>
 
 <section id="crew" class="wrap pb-[var(--section)] scroll-mt-24" aria-labelledby="crew-h">
   <div class="sec-head">
