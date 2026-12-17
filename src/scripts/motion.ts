@@ -182,7 +182,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
 /* Buttons: the hover fill starts where the pointer comes in and leaves where it goes out. */
 const btnAt = (e: MouseEvent) => {
-  const b = (e.target as Element).closest<HTMLElement>('.btn, .book');
+  const b = (e.target as Element).closest<HTMLElement>('.btn, [data-fill]');
   if (!b || (e.relatedTarget instanceof Node && b.contains(e.relatedTarget))) return;
   const r = b.getBoundingClientRect();
   b.style.setProperty('--x', `${e.clientX - r.left}px`);

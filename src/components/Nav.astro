@@ -56,7 +56,7 @@ const t = {
 
       <span class="spacer" data-close></span>
       <div class="end">
-        <a href={contact.bookingUrl} class="book" data-cta="nav" target="_blank" rel="noopener" data-close>{cta.bookShort[lang]}</a>
+        <a href={contact.bookingUrl} class="book" data-fill data-cta="nav" target="_blank" rel="noopener" data-close>{cta.bookShort[lang]}</a>
         <button type="button" class="burger" aria-expanded="false" aria-controls="nav-panel" data-burger>
           <span class="sr-only">Menu</span>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
@@ -79,7 +79,7 @@ const t = {
             <>
             {(i === 0 || cards[i - 1].group !== c.group) && <li class="grp" aria-hidden="true">{t[c.group][lang]}</li>}
             <li class:list={[{ wide: c.wide }]}>
-              <a href={localize(c.href, lang)} class="card" aria-current={isActive(c.href) ? 'page' : undefined}>
+              <a href={localize(c.href, lang)} class="card" data-fill aria-current={isActive(c.href) ? 'page' : undefined}>
                 <span class="ct">{c.title[lang]}</span>
                 <span class="cd">{c.text[lang]}</span>
               </a>
@@ -240,8 +240,8 @@ const t = {
   .book:active { transform: scale(0.97); }
   .burger { display: none; place-items: center; width: 30px; height: 28px; color: var(--color-ink); }
   .burger path { transition: transform 0.4s var(--ease-out-expo); transform-origin: 12px 12px; }
-  .burger[aria-expanded='true'] .l1 { transform: translateY(4px) rotate(45deg); }
-  .burger[aria-expanded='true'] .l2 { transform: translateY(-4px) rotate(-45deg); }
+  .burger[aria-expanded='true'] .l1 { transform: rotate(45deg) translateY(4px); }
+  .burger[aria-expanded='true'] .l2 { transform: rotate(-45deg) translateY(-4px); }
 
   /* The panel grows inside the pill; the script below animates the height
      and the reveal of what's inside. */
@@ -268,9 +268,28 @@ const t = {
     border-radius: 14px;
     background: rgb(34 28 24 / 0.04);
     box-shadow: inset 0 0 0 1px rgb(34 28 24 / 0.06);
-    transition: background-color 0.55s var(--ease-soft);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.55s var(--ease-soft);
   }
-  .card:hover, .card[aria-current='page'] { background: var(--color-red); color: var(--color-paper); }
+  /* Same hover as .btn: red grows from where the pointer enters (--x/--y set in motion.ts). */
+  .card::before {
+    content: '';
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    z-index: -1;
+    width: 260%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-red);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 1s var(--ease-soft);
+  }
+  .card:hover::before { transform: translate(-50%, -50%) scale(1); }
+  .card:hover, .card[aria-current='page'] { color: var(--color-paper); }
+  .card[aria-current='page'] { background: var(--color-red); }
   .card:hover .cd, .card[aria-current='page'] .cd { color: rgb(250 247 245 / 0.8); }
   .ct { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 14px; line-height: 1.2; letter-spacing: -0.02em; }
   .cd { display: block; margin-top: 3px; font-size: 12px; line-height: 1.2; color: rgb(34 28 24 / 0.62); }
