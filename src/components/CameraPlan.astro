@@ -119,7 +119,13 @@ const data = JSON.stringify({ venue, cameras: cams, labels });
   .lrow { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
   .lrow :global(button) { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.7rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); }
   .lrow :global(button.on) { background: var(--color-ink); color: var(--color-paper); }
-  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .cams { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } .cams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Phones: one camera per row and wrapping controls, so nothing pushes past the screen. */
+  @media (max-width: 560px) {
+    .cams { grid-template-columns: minmax(0, 1fr); }
+    .cam { grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
+    .seg { flex-wrap: wrap; }
+  }
 </style>
 
 <script>
