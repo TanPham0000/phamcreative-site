@@ -243,6 +243,20 @@ img.fill {
   pointer-events: none;
   clip-path: polygon(0% 100%, 100% 112%, 100% 112%, 0% 100%);
 }
+/* Where you are heading, large in the bottom-left corner of the panel. */
+.wipe-title {
+  position: absolute;
+  left: var(--gutter, 1.5rem);
+  right: var(--gutter, 1.5rem);
+  bottom: clamp(1.5rem, 6vh, 4rem);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  color: var(--color-paper);
+  text-wrap: balance;
+}
 html.wipe-in .wipe { visibility: visible; clip-path: polygon(0% -12%, 100% 0%, 100% 112%, 0% 100%); }
 
 /* Custom cursor (src/scripts/motion.ts). Hidden until the pointer moves. */

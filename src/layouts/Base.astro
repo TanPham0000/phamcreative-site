@@ -8,6 +8,7 @@ import Footer from '../components/Footer.astro';
 import BookBar from '../components/BookBar.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import { getLang, localize } from '../i18n';
+import { wipeMap } from '../lib/wipe-map';
 
 interface Props {
   title: string;
@@ -31,6 +32,8 @@ const alt = {
   nl: new URL(localize(path, 'nl'), site).href,
 };
 const ogImage = new URL(image, site).href;
+const wipeNames = await wipeMap();
+const here = wipeNames[path] ?? title.split(' | ')[0];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -116,7 +119,10 @@ const jsonLd = {
     <CookieBanner />
 
     <Intro />
-    <div class="wipe" data-wipe aria-hidden="true"></div>
+    <div class="wipe" data-wipe aria-hidden="true">
+      <span class="wipe-title" data-wipe-title>{here}</span>
+    </div>
+    <script type="application/json" id="wipe-map" set:html={JSON.stringify(wipeNames)} />
     <div class="cursor-frame" data-cursor-frame aria-hidden="true"></div>
     <div class="cursor" data-cursor-el aria-hidden="true"><span data-cursor-label>View</span></div>
 
