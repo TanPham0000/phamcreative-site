@@ -39,10 +39,11 @@ const logos = Object.entries(files)
 const span = [1, 2, 3, 4, 5].find((n) => (logos.length + n) % 15 === 0) ?? [1, 2, 3, 4].find((n) => (logos.length + n) % 5 === 0) ?? 1;
 
 // Same optical sizing as the logo row: equal visual area for every mark.
-const weight: Record<string, number> = { 'young-creators': 0.8, saxum: 0.6, enpact: 0.8 };
+const weight: Record<string, number> = { 'young-creators': 0.75, saxum: 0.8, enpact: 0.85 };
+// Width and height in cell units (cqi): every logo covers about the same area.
 const size = (m: ImageMetadata, slug: string) => {
-  const r = m.width / m.height; const k = 4.8 * (weight[slug] ?? 1);
-  return `--h:${(k / Math.sqrt(r)).toFixed(3)}rem;--w:${(k * Math.sqrt(r)).toFixed(3)}rem`;
+  const r = m.width / m.height; const k = 52 * (weight[slug] ?? 1);
+  return `--h:${(k / Math.sqrt(r)).toFixed(2)};--w:${(k * Math.sqrt(r)).toFixed(2)}`;
 };
 const t = {
   label: { en: 'Clients', nl: 'Klanten' },
@@ -82,8 +83,8 @@ const t = {
   .cg-wide { grid-column: span var(--span, 2); }
   .cg-wide .cg-cell { aspect-ratio: auto; height: 100%; }
   .cg li { border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
-  .cg-cell { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 0.8; padding: 1.25rem 1rem 2.5rem; outline: none; transition: background-color 0.7s var(--ease-out-expo); }
-  .cg-logo { height: min(var(--h), 4.75rem); width: auto; max-width: min(var(--w), 72%); object-fit: contain; filter: brightness(0); opacity: 0.8; transition: filter 0.5s, opacity 0.5s, transform 0.7s var(--ease-out-expo); }
+  .cg-cell { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 0.8; padding: 1.25rem 1rem 2.5rem; container-type: inline-size; outline: none; transition: background-color 0.7s var(--ease-out-expo); }
+  .cg-logo { --s: 1; width: min(calc(var(--w) * var(--s) * 1cqi), 86cqi); height: min(calc(var(--h) * var(--s) * 1cqi), 52cqi); object-fit: contain; filter: brightness(0); opacity: 0.8; transition: filter 0.5s, opacity 0.5s, transform 0.7s var(--ease-out-expo); }
   .cg-cap { position: absolute; left: 1rem; right: 2.5rem; bottom: 0.9rem; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-paper); opacity: 0; transform: translateY(6px); transition: opacity 0.4s, transform 0.7s var(--ease-out-expo); }
   .cg-arr { position: absolute; top: 1rem; right: 1rem; width: 0.85rem; height: 0.85rem; color: var(--color-ink-2); transform: rotate(-45deg); transition: color 0.4s, transform 0.6s var(--ease-out-expo); }
   .cg-ask-t { font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.125rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; text-align: center; color: var(--color-ink-2); transition: color 0.3s; }
@@ -96,11 +97,15 @@ const t = {
   .cg-cell:is(:hover, :focus-visible) .cg-ask-t { color: var(--color-paper); }
   .cg-cell:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
 
+  @media (min-width: 1024px) { .cg-logo { --s: 0.68; } }
   @media (max-width: 1023px) { .cg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   /* Touch and phones: logos and arrows only, no captions. The closing cell keeps its "Book a call". */
   @media (hover: none), (max-width: 640px) {
     .cg-cell:not(.cg-ask) .cg-cap { display: none; }
     .cg-cell:not(.cg-ask) { padding-bottom: 1.25rem; }
+    .cg-cell { aspect-ratio: 1 / 1; }
+    .cg-ask { padding: 1rem 0.6rem; }
+    .cg-ask-t { font-size: 1rem; }
     .cg-ask .cg-cap { opacity: 1; transform: none; color: var(--color-ink-2); }
   }
   @media (max-width: 640px) { .cg-cap { font-size: 0.625rem; left: 0.6rem; right: 0.6rem; } .cg-arr { top: 0.6rem; right: 0.6rem; } }

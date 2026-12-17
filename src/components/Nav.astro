@@ -216,9 +216,28 @@ const t = {
     line-height: 1.2;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    transition: background-color 0.6s var(--ease-soft), color 0.6s var(--ease-soft);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.6s var(--ease-soft), transform 0.4s var(--ease-out-expo);
   }
-  .book:hover { background: var(--color-red); color: var(--color-paper); }
+  /* Same hover as .btn: a red fill grows from where the pointer enters (--x/--y set in motion.ts). */
+  .book::before {
+    content: '';
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    z-index: -1;
+    width: 260%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-red);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 1s var(--ease-soft);
+  }
+  .book:hover { color: var(--color-paper); }
+  .book:hover::before { transform: translate(-50%, -50%) scale(1); }
+  .book:active { transform: scale(0.97); }
   .burger { display: none; place-items: center; width: 30px; height: 28px; color: var(--color-ink); }
   .burger path { transition: transform 0.4s var(--ease-out-expo); transform-origin: 12px 12px; }
   .burger[aria-expanded='true'] .l1 { transform: translateY(4px) rotate(45deg); }
