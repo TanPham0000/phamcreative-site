@@ -17,8 +17,8 @@ const projects = await getProjects();
 const t = {
   h1: { en: 'Services', nl: 'Diensten' },
   sub: {
-    en: 'Just photo, just video, or a full production. For events, and for brands all year round.',
-    nl: 'Alleen foto, alleen video, of een complete productie. Voor events, en het hele jaar door voor merken.',
+    en: 'Photo, video or a full production. For events, and for brands all year round.',
+    nl: 'Foto, video of een complete productie. Voor events, en het hele jaar door voor merken.',
   },
   view: { en: 'View service', nl: 'Bekijk dienst' },
   tag: { en: 'One team, full coverage', nl: 'Eén team, alles gedekt' },
@@ -36,20 +36,20 @@ const items = servicePages.map((s, i) => {
   <div class="absolute inset-0 -z-10" data-hero-media>
     <Image src={cover} alt={t.alt[lang]} layout="full-width" priority class="fill" />
   </div>
-  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="hero-shade hub-shade absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="wrap pb-10 md:pb-14">
     <p class="tag-mono mb-6 text-paper/90" data-hero-intro><span aria-hidden="true">[ </span>{t.tag[lang]}<span aria-hidden="true"> ]</span></p>
     <div class="grid gap-6 md:grid-cols-12 md:items-end">
       <h1 class="text-display md:col-span-6" data-split>{t.h1[lang]}</h1>
       <p class="text-lead !leading-[1.26] text-paper/90 md:col-span-5 md:col-start-8" data-hero-intro>{t.sub[lang]}</p>
     </div>
-    <div class="mt-10 grid gap-4 border-t border-paper/25 pt-5 text-paper/90 md:grid-cols-[auto_1fr] md:gap-x-8" data-hero-intro>
+    <div class="mt-8 grid gap-x-8 gap-y-3 border-t border-paper/25 pt-5 text-paper/90 md:mt-10 md:grid-cols-[auto_1fr] md:gap-y-4" data-hero-intro>
       {serviceGroups.map((g) => (
         <>
           <p class="tag-mono text-paper/70"><span aria-hidden="true">[ </span>{g.label[lang]}<span aria-hidden="true"> ]</span></p>
-          <ol class="flex flex-wrap gap-x-6 gap-y-2">
+          <ol class="mb-3 grid gap-y-1.5 md:mb-0 md:flex md:flex-wrap md:gap-x-6 md:gap-y-2">
             {items.filter(({ s }) => s.group === g.id).map(({ s, n }) => (
-              <li><a href={`#${s.slug}`} class="link"><span class="font-mono text-sm tabular-nums text-paper/70">{n}</span> {serviceNames[s.slug][lang]}</a></li>
+              <li><a href={`#${s.slug}`} class="link"><span class="inline-block w-7 font-mono text-sm tabular-nums text-paper/70 md:w-auto">{n}</span> {serviceNames[s.slug][lang]}</a></li>
             ))}
           </ol>
         </>
@@ -88,6 +88,12 @@ const items = servicePages.map((s, i) => {
 <div class="pt-[var(--section)]"><CloseCta /></div>
 
 <style>
+  /* Phones: the text spans the full width, so shade from the bottom up instead of from the left. */
+  @media (max-width: 767px) {
+    .hub-shade {
+      background: linear-gradient(to top, rgb(34 28 24 / 0.9) 0%, rgb(34 28 24 / 0.75) 55%, rgb(34 28 24 / 0.35) 100%);
+    }
+  }
   .hub-shade { background: linear-gradient(to top, rgb(34 28 24 / 0.85) 0%, rgb(34 28 24 / 0.35) 45%, rgb(34 28 24 / 0.1) 75%), linear-gradient(to bottom, rgb(34 28 24 / 0.3), transparent 25%); }
   .card { position: sticky; top: 0; height: 100svh; min-height: 540px; margin-bottom: var(--gap-photo); scroll-margin-top: 0; }
   .inner { position: relative; height: 100%; overflow: hidden; color: var(--color-paper); isolation: isolate; transform-origin: 50% 0; will-change: transform; }
