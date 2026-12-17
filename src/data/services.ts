@@ -67,8 +67,8 @@ const faqTravel = {
 const faqMix = {
   q: { en: 'Can we book only photo or only video?', nl: 'Kunnen we alleen foto of alleen video boeken?' },
   a: {
-    en: 'Yes. Just photo, just video, or both.',
-    nl: 'Ja. Alleen foto, alleen video, of allebei.',
+    en: 'Yes. Some events only need photos, others only a film. Often a mix works best: a photographer all day, video for the key moments. On smaller jobs one person can shoot both. For bigger events a separate photographer and videographer get you more, and faster. We advise on the call, based on what you want to do with the content.',
+    nl: 'Ja. Sommige events hebben alleen foto’s nodig, andere alleen een film. Vaak werkt een mix het best: een fotograaf de hele dag, video voor de belangrijkste momenten. Bij kleinere klussen kan één persoon allebei doen. Bij grotere events krijg je met een aparte fotograaf en videograaf meer, en sneller. We adviseren in de call, op basis van wat je met de content wilt doen.',
   },
 };
 const faqShare = {
@@ -128,13 +128,6 @@ export const servicePages: ServicePage[] = [
           nl: 'Sprekers, activaties en de momenten die het bewaren waard zijn, van begin tot eind.',
         },
       },
-      {
-        h: { en: 'Add-on: photo booth', nl: 'Extra: fotobooth' },
-        p: {
-          en: 'A professional booth with lighting and a photographer. Guests leave with a portrait.',
-          nl: 'Een professionele booth met licht en een fotograaf. Gasten gaan naar huis met een portret.',
-        },
-      },
       sameDay,
       {
         h: { en: 'Team and office photos', nl: 'Team- en kantoorfoto’s' },
@@ -165,17 +158,45 @@ export const servicePages: ServicePage[] = [
     faqSub: { en: 'What organisers ask us most.', nl: 'Wat organisatoren ons het vaakst vragen.' },
     faq: [
       {
-        q: { en: 'What does same-day delivery include?', nl: 'Wat krijg je op dezelfde dag?' },
+        q: { en: 'How fast do we get the first photos?', nl: 'Hoe snel krijgen we de eerste foto’s?' },
         a: {
-          en: '15 edited photos, ready to publish, while the event is still on.',
-          nl: '15 bewerkte foto’s, klaar om te publiceren, terwijl het event nog loopt.',
+          en: '15 edited hero shots before the floor closes on day one. The full gallery follows within 24 hours.',
+          nl: '15 bewerkte hero shots voordat de vloer op dag één sluit. De volledige galerij volgt binnen 24 uur.',
         },
       },
       {
-        q: { en: 'Can you cover a large multi-day fair?', nl: 'Kunnen jullie een grote meerdaagse beurs doen?' },
+        q: { en: 'Can you cover the whole floor, stands included?', nl: 'Kunnen jullie de hele beursvloer doen, stands inbegrepen?' },
         a: {
-          en: 'Yes. The team splits across halls and stages.',
-          nl: 'Ja. Het team verdeelt zich over hallen en podia.',
+          en: 'Yes. On large fairs we add photographers and split the floor plan and programme between them before the doors open.',
+          nl: 'Ja. Op grote beurzen zetten we meer fotografen in en verdelen we de plattegrond en het programma vooraf onder hen.',
+        },
+      },
+      {
+        q: { en: 'What if several sessions run at the same time?', nl: 'Wat als er meerdere sessies tegelijk lopen?' },
+        a: {
+          en: 'Each gets a photographer, and everything is edited in one consistent style.',
+          nl: 'Elke sessie krijgt een fotograaf, en alles wordt in één consistente stijl bewerkt.',
+        },
+      },
+      {
+        q: { en: 'Can you cover several days?', nl: 'Kunnen jullie meerdere dagen komen?' },
+        a: {
+          en: 'Yes. Same crew every day, with a selection at the end of each day.',
+          nl: 'Ja. Elke dag dezelfde crew, met aan het eind van elke dag een selectie.',
+        },
+      },
+      {
+        q: { en: 'Do you cover the networking and side programme too?', nl: 'Fotograferen jullie ook het netwerken en het randprogramma?' },
+        a: {
+          en: 'Yes. The breaks, the conversations and the reception often tell the story better than the keynote.',
+          nl: 'Ja. De pauzes, de gesprekken en de borrel vertellen het verhaal vaak beter dan de keynote.',
+        },
+      },
+      {
+        q: { en: 'Can we use the photos to promote next year’s edition?', nl: 'Kunnen we de foto’s gebruiken om de volgende editie te promoten?' },
+        a: {
+          en: 'Yes. Use on your own channels has no end date.',
+          nl: 'Ja. Gebruik op je eigen kanalen heeft geen einddatum.',
         },
       },
       faqBooking,
@@ -287,8 +308,8 @@ export const servicePages: ServicePage[] = [
     slug: 'stands',
     group: 'events',
     statement: {
-      en: 'Your stand took months to plan. Show it full and busy.',
-      nl: 'Je stand kostte maanden voorbereiding. Laat hem vol en druk zien.',
+      en: 'You invest thousands of euros in a trade show presence. The stand build, the staff, the demos, everything has to be right. But once the stand is packed up, that investment disappears from view.',
+      nl: 'Je investeert duizenden euro’s in je beursdeelname. De standbouw, het personeel, de demo’s: alles moet kloppen. Maar zodra de stand is afgebouwd, verdwijnt die investering uit beeld.',
     },
     highlight: {
       project: 'provada-2026',
@@ -336,13 +357,6 @@ export const servicePages: ServicePage[] = [
         p: {
           en: 'Recap reels for your sponsors and partners, and a set of photos ready to use all year.',
           nl: 'Recapreels voor je sponsors en partners, en een set foto’s die je het hele jaar kunt gebruiken.',
-        },
-      },
-      {
-        h: { en: 'Add-on: photo booth', nl: 'Extra: fotobooth' },
-        p: {
-          en: 'A photo booth on your stand pulls people in. Visitors leave with a portrait.',
-          nl: 'Een fotobooth op je stand trekt mensen aan. Bezoekers gaan naar huis met een portret.',
         },
       },
       {

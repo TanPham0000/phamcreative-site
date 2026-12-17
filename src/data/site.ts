@@ -190,8 +190,8 @@ export const faq: { q: T; a: T }[] = [
   {
     q: { en: 'Can we book only photo or only video?', nl: 'Kunnen we alleen foto of alleen video boeken?' },
     a: {
-      en: 'Yes. Just photo, just video, or both.',
-      nl: 'Ja. Alleen foto, alleen video, of allebei.',
+      en: 'Yes. Some events only need photos, others only a film. Often a mix works best: a photographer all day, video for the key moments. On smaller jobs one person can shoot both. For bigger events a separate photographer and videographer get you more, and faster. We advise on the call, based on what you want to do with the content.',
+      nl: 'Ja. Sommige events hebben alleen foto’s nodig, andere alleen een film. Vaak werkt een mix het best: een fotograaf de hele dag, video voor de belangrijkste momenten. Bij kleinere klussen kan één persoon allebei doen. Bij grotere events krijg je met een aparte fotograaf en videograaf meer, en sneller. We adviseren in de call, op basis van wat je met de content wilt doen.',
     },
   },
   {

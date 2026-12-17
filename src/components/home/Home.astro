@@ -7,7 +7,6 @@ import Clients from './Clients.astro';
 import WorkPanel from '../WorkPanel.astro';
 import Faq from '../Faq.astro';
 import CloseCta from '../CloseCta.astro';
-import YouTube from '../YouTube.astro';
 import { getProjects } from '../../lib/projects';
 import { process, faq } from '../../data/site';
 import { servicePages } from '../../data/services';
@@ -42,7 +41,6 @@ const tileLines: Record<string, { en: string; nl: string }> = {
   'image-bank': { en: 'A library of photos that gives your website, socials and communications one consistent look.', nl: 'Een fotobibliotheek die je website, socials en communicatie één herkenbare beeldtaal geeft.' },
   travel: { en: 'Destination photos and travel films that help travel agencies turn places into trips people want to book.', nl: 'Bestemmingsfoto’s en reisfilms die reisbureaus helpen van plekken reizen te maken die mensen willen boeken.' },
 };
-const films = servicePages.find((x) => x.slug === 'videography')?.videos ?? [];
 const nr = servicePages.find((x) => x.slug === 'newsroom');
 const nrImg = nr ? serviceImage(nr, projects) : undefined;
 const rows = servicePages.map((s) => ({ s, img: serviceImage(s, projects), line: tileLines[s.slug]?.[lang] ?? s.intro[lang] }));
@@ -53,9 +51,6 @@ const t = {
   allWork: { en: `All ${projects.length} projects`, nl: `Alle ${projects.length} projecten` },
   services: { en: 'What we do', nl: 'Wat we doen' },
   servicesSub: { en: 'Photo, video and content production, built around what you need to communicate.', nl: 'Foto, video en content, gemaakt rond wat jij wilt vertellen.' },
-  films: { en: 'Event films', nl: 'Eventfilms' },
-  filmsSub: { en: 'Recent aftermovies from the fair floor.', nl: 'Recente aftermovies van de beursvloer.' },
-  allFilms: { en: 'More about event video', nl: 'Meer over eventvideo' },
   nrTag: { en: 'Event newsroom', nl: 'Eventnewsroom' },
   nrH: { en: 'Your event, live before you leave the floor.', nl: 'Je event online voordat je de beursvloer af bent.' },
   nrP: { en: 'An on-site team that films, edits and publishes all day. Built for organisers, exhibitors and brands that need more than a gallery after the event.', nl: 'Een team op locatie dat de hele dag filmt, monteert en publiceert. Voor organisatoren, exposanten en merken die meer nodig hebben dan een galerij achteraf.' },
@@ -88,24 +83,6 @@ const t = {
   </div>
 </section>
 
-
-<section class="pt-[var(--section)]" aria-labelledby="films-h">
-  <div class="wrap sec-head pb-8">
-    <h2 id="films-h" class="text-h1" data-split>{t.films[lang]}</h2>
-    <p data-reveal>{t.filmsSub[lang]}</p>
-  </div>
-  <ul class="films">
-    {films.map((v, i) => (
-      <li class:list={[i === 0 && 'first']} data-reveal>
-        <YouTube url={v.url} title={v.title} poster="maxres" class="film" />
-        <p class="mt-3 text-sm text-ink-2">{v.caption[lang]}</p>
-      </li>
-    ))}
-  </ul>
-  <div class="wrap pt-10">
-    <a href={localize('/services/videography', lang)} class="btn btn-ghost">{t.allFilms[lang]} <span class="arrow" aria-hidden="true">→</span></a>
-  </div>
-</section>
 
 <section class="py-[var(--section)]" aria-labelledby="services-h">
   <div class="wrap sec-head pb-8">
@@ -248,9 +225,6 @@ const t = {
   .band:hover .band-go { background: var(--color-red); box-shadow: none; transform: scale(1.08); }
   .band:hover .band-go .ico-arrow { transform: translateX(2px); }
 
-  /* Films: one large, the rest beside it. */
-  .films { display: grid; gap: var(--gap-photo) clamp(0.75rem, 1.5vw, 1.25rem); padding-inline: var(--gutter); }
-  @media (min-width: 768px) { .films { grid-template-columns: 2fr 1fr; } .films .first { grid-row: span 2; } }
   /* Newsroom feature: a full photo card, the studio's main event service. */
   .nr { position: relative; isolation: isolate; display: flex; min-height: clamp(34rem, 85vh, 48rem); overflow: hidden; color: var(--color-paper); }
   .nr-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
