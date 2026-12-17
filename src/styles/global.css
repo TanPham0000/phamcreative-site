@@ -167,6 +167,8 @@
     transition: transform 0.8s var(--ease-soft);
   }
   .btn:hover .arrow { transform: translateX(3px); }
+  /* The arrow never showed (0.8em of font-size 0) but its gap pushed labels off centre. */
+  .btn .arrow { display: none; }
   /* Stand-alone arrow icon, drawn with a mask so it sits dead centre in round buttons. */
   .ico-arrow {
     display: block;
