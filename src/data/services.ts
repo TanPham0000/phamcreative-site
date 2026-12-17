@@ -691,8 +691,8 @@ export const servicePages: ServicePage[] = [
       {
         name: { en: 'Team portraits', nl: 'Teamportretten' },
         items: {
-          en: ['Set and lighting at your office', 'One look for everyone', 'Edited portraits'],
-          nl: ['Set en licht op je kantoor', 'Eén look voor iedereen', 'Bewerkte portretten'],
+          en: ['Set and lighting at your office', 'One look for everyone', 'First 15 portraits included'],
+          nl: ['Set en licht op je kantoor', 'Eén look voor iedereen', 'De eerste 15 portretten inbegrepen'],
         },
       },
       {
