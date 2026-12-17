@@ -24,7 +24,7 @@ export function organization(lang: Lang): Node {
     alternateName: 'PHAM Creative',
     url: SITE,
     logo: `${SITE}/favicon-192.png`,
-    image: `${SITE}/og-default.jpg`,
+    image: `${SITE}/og-share.jpg`,
     email: contact.email,
     description: lang === 'nl'
       ? 'Eventfotografie en -video uit Amsterdam voor beurzen, congressen en merken. Alleen foto, alleen video of een complete productie.'
