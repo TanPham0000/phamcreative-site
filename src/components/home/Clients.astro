@@ -20,7 +20,7 @@ const logos = Object.entries(files)
 // Optical sizing: every logo gets the same visual area, so a square mark and
 // a long wordmark read as equal weight (height = k / sqrt(ratio)).
 // Dense, solid marks read heavier than outlines, so they get a nudge down.
-const weight: Record<string, number> = { 'young-creators': 0.62, saxum: 0.66, enpact: 0.8 };
+const weight: Record<string, number> = { 'young-creators': 0.8, saxum: 0.66, enpact: 0.8 };
 const size = (m: ImageMetadata, slug: string) => {
   const r = m.width / m.height;
   const k = 4.8 * (weight[slug] ?? 1);

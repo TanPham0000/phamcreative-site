@@ -39,7 +39,7 @@ const logos = Object.entries(files)
 const span = [1, 2, 3, 4, 5].find((n) => (logos.length + n) % 15 === 0) ?? [1, 2, 3, 4].find((n) => (logos.length + n) % 5 === 0) ?? 1;
 
 // Same optical sizing as the logo row: equal visual area for every mark.
-const weight: Record<string, number> = { 'young-creators': 0.62, saxum: 0.6, enpact: 0.8 };
+const weight: Record<string, number> = { 'young-creators': 0.8, saxum: 0.6, enpact: 0.8 };
 const size = (m: ImageMetadata, slug: string) => {
   const r = m.width / m.height; const k = 4.8 * (weight[slug] ?? 1);
   return `--h:${(k / Math.sqrt(r)).toFixed(3)}rem;--w:${(k * Math.sqrt(r)).toFixed(3)}rem`;
@@ -97,10 +97,11 @@ const t = {
   .cg-cell:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
 
   @media (max-width: 1023px) { .cg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  /* Touch: no hover, so names show under the logos all the time. */
-  @media (hover: none) {
-    .cg-cap { opacity: 1; transform: none; color: var(--color-ink-2); }
-    .cg-cell { aspect-ratio: 1 / 1; }
+  /* Touch and phones: logos and arrows only, no captions. The closing cell keeps its "Book a call". */
+  @media (hover: none), (max-width: 640px) {
+    .cg-cell:not(.cg-ask) .cg-cap { display: none; }
+    .cg-cell:not(.cg-ask) { padding-bottom: 1.25rem; }
+    .cg-ask .cg-cap { opacity: 1; transform: none; color: var(--color-ink-2); }
   }
   @media (max-width: 640px) { .cg-cap { font-size: 0.625rem; left: 0.6rem; right: 0.6rem; } .cg-arr { top: 0.6rem; right: 0.6rem; } }
 </style>
