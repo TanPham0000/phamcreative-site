@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
   const lines = [
     '# PHAM. Creative',
     '',
-    '> Event photo and video studio in Amsterdam, working across Europe. Trade fairs, conferences, brand events and company photography. Clients book just photo, just video, or a full production with one crew. Fixed quotes, full usage rights, same-day delivery on same-day packages. English and Dutch.',
+    '> Event photo and video studio in Amsterdam, working across Europe. Trade fairs, conferences, brand events and company photography. Clients book photo, video or a full production, with one crew. Fixed quotes, full usage rights, same-day delivery on same-day packages. English and Dutch.',
     '',
     `Contact: ${contact.email}. Book a 20-minute call: ${contact.bookingUrl}. Dutch version of the site: ${SITE}/nl`,
     '',
