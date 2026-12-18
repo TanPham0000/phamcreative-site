@@ -39,8 +39,15 @@ export const helsinki = {
     } as T,
   },
 
-  // Instagram reels from Slush 2026 (the id after /reel/ in the link). They load on press.
-  reels: ['Df7sfNBJ4ZR', 'Df7FM3xAAa8', 'Df4s3stAUbs', 'Df2ZBZiBidl'],
+  // Posts on Slush's own Instagram made with our footage (the id after /p/ or /reel/).
+  // Covers are saved as src/assets/helsinki/instagram/<id>.jpg. The player loads on press.
+  reels: [
+    { id: 'Df4_mKNiN7p', video: true, focus: '55% 50%', title: { en: 'Freeze frame from the event floor', nl: 'Freeze frame vanaf de beursvloer' } },
+    { id: 'Df7sfNBJ4ZR', video: true, focus: '40% 50%', title: { en: 'Carried across the stage for a €500,000 boost', nl: 'Het podium over gedragen voor een boost van €500.000' } },
+    { id: 'Df7FM3xAAa8', video: true, focus: '0% 50%', title: { en: 'Behind the scenes', nl: 'Achter de schermen' } },
+    { id: 'Df4s3stAUbs', video: true, focus: '50% 50%', title: { en: 'Before the doors open', nl: 'Voordat de deuren opengaan' } },
+    { id: 'Df2ZBZiBidl', video: true, focus: '50% 70%', title: { en: 'Saunas, sky pitches and side events', nl: 'Sauna’s, pitches in de lucht en side events' } },
+  ] as { id: string; video: boolean; focus: string; title: T }[],
 
   // Films, served from public/helsinki (H.264, poster frame next to each file).
   videos: [

@@ -13,6 +13,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/helsinki/*.{jpg,jpeg,png,webp}', { eager: true });
+const igCovers = import.meta.glob<{ default: ImageMetadata }>('../assets/helsinki/instagram/*.jpg', { eager: true });
 const photos = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([, m]) => m.default);
 const [hero, ...gallery] = photos;
 // In file order after the hero (02 to 06).
@@ -26,8 +27,10 @@ const t = {
   source: { en: 'Source', nl: 'Bron' },
   films: { en: 'The films', nl: 'De films' },
   reels: { en: 'On Instagram', nl: 'Op Instagram' },
-  reel: { en: 'Reel', nl: 'Reel' },
-  reelLoad: { en: 'Plays from Instagram', nl: 'Speelt af via Instagram' },
+  reelCredit: { en: 'Our footage, posted by Slush.', nl: 'Ons beeld, geplaatst door Slush.' },
+  reelPlay: { en: 'Play from Instagram', nl: 'Speel af via Instagram' },
+  reelView: { en: 'View on Instagram', nl: 'Bekijk op Instagram' },
+  close: { en: 'Close', nl: 'Sluiten' },
   photos: { en: 'The week in photos', nl: 'De week in foto’s' },
   alt: { en: 'Slush 2026 in Helsinki', nl: 'Slush 2026 in Helsinki' },
   credit: {
@@ -96,10 +99,15 @@ const t = {
 
 {h.reels.length > 0 && (
   <section class="wrap pb-[var(--section)]" aria-labelledby="hel-reels">
-    <h2 id="hel-reels" class="text-h2 mb-8" data-split>{t.reels[lang]}</h2>
-    <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {h.reels.map((id, i) => (
-        <li data-reveal><InstagramReel id={id} title={`${t.reel[lang]} ${i + 1}`} label={t.reelLoad[lang]} /></li>
+    <h2 id="hel-reels" class="text-h2" data-split>{t.reels[lang]}</h2>
+    <p class="mt-3 mb-8 text-ink-2">{t.reelCredit[lang]}</p>
+    <ul class="ig-grid">
+      {h.reels.map((r, i) => (
+        <li data-reveal>
+          <InstagramReel id={r.id} title={r.title[lang]} label={r.video ? t.reelPlay[lang] : t.reelView[lang]} close={t.close[lang]}
+            cover={igCovers[`../assets/helsinki/instagram/${r.id}.jpg`].default} video={r.video} focus={r.focus}
+            sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : i === 1 ? '50vw' : '(min-width: 1024px) 33vw, 50vw'} />
+        </li>
       ))}
     </ul>
   </section>
@@ -127,6 +135,14 @@ const t = {
 )}
 
 <style>
+  /* First post full width on a phone; from 1024px two wide ones above three tall ones. */
+  .ig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 0.75rem; }
+  .ig-grid > li:first-child { grid-column: 1 / -1; --ig-ratio: 16 / 9; }
+  @media (min-width: 1024px) {
+    .ig-grid { grid-template-columns: repeat(6, 1fr); gap: 2.5rem 1rem; }
+    .ig-grid > li { grid-column: span 2; }
+    .ig-grid > li:nth-child(-n + 2) { grid-column: span 3; --ig-ratio: 16 / 9; }
+  }
   .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-photo, 2px); padding-inline: var(--gap-photo, 2px); }
   .gallery :global(.wide) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
   .gallery :global(.tall) { aspect-ratio: 3 / 2; }
