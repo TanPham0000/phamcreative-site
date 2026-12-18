@@ -223,7 +223,8 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   const mark = document.querySelector<HTMLElement>('[data-footer-mark] svg');
   if (mark) gsap.fromTo(mark, { yPercent: 60 }, {
     yPercent: 0, ease: 'none',
-    scrollTrigger: { trigger: mark.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: true },
+    // Ends while there is still page left to scroll, so it always lands (iOS toolbars shift the very bottom).
+    scrollTrigger: { trigger: mark.parentElement, start: 'top bottom', end: 'top 65%', scrub: true, invalidateOnRefresh: true },
   });
 });
 
