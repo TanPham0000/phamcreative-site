@@ -21,7 +21,7 @@ export function organization(lang: Lang): Node {
     '@type': ['ProfessionalService', 'Organization'],
     '@id': ORG,
     name: 'PHAM. Creative',
-    alternateName: 'PHAM Creative',
+    alternateName: ['PHAM Creative', 'PHAM Amsterdam', 'PHAM. Creative Amsterdam', 'PHAM'],
     url: SITE,
     logo: `${SITE}/favicon-192.png`,
     image: `${SITE}/og-share.jpg`,
@@ -43,7 +43,7 @@ export function organization(lang: Lang): Node {
 }
 
 export function website(lang: Lang): Node {
-  return { '@type': 'WebSite', '@id': WEB, url: SITE, name: 'PHAM. Creative', inLanguage: lang === 'nl' ? 'nl-NL' : 'en-GB', publisher: { '@id': ORG } };
+  return { '@type': 'WebSite', '@id': WEB, url: SITE, name: 'PHAM. Creative', alternateName: ['PHAM', 'PHAM Amsterdam'], inLanguage: lang === 'nl' ? 'nl-NL' : 'en-GB', publisher: { '@id': ORG } };
 }
 
 export function breadcrumbs(items: { name: string; path: string }[], lang: Lang): Node {
