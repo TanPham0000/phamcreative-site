@@ -1,0 +1,59 @@
+---
+// Banner under the client logos: the next trade show we're on the floor at,
+// with a link to its Show Slot page. Picks the show from src/data/shows.ts
+// at build time and hides itself in the browser once the show is over, so a
+// stale banner never shows even if the site isn't rebuilt.
+import type { Lang } from '../../i18n';
+import { nextShow } from '../../data/shows';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const show = nextShow();
+
+const t = {
+  tag: { en: 'Next show', nl: 'Volgende beurs' },
+  line: { en: 'We’re on the floor at {event}. Book a slot at your stand, content the same day.', nl: 'We staan op {event}. Boek een slot op je stand, content dezelfde dag.' },
+  cta: { en: 'Book a slot', nl: 'Boek een slot' },
+};
+const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', { timeZone: 'Europe/Amsterdam', ...opts }).format(new Date(`${iso}T12:00:00+01:00`));
+const when = show
+  ? `${fmt(show.start, { day: 'numeric' })}–${fmt(show.end, { day: 'numeric', month: 'short' })}`.replace('.', '')
+  : '';
+---
+
+{show && (
+  <aside class="wrap pt-4 pb-16" data-next-show data-end={`${show.end}T23:59:59+01:00`} aria-label={t.tag[lang]}>
+    <a href={`/${show.slug}`} class="banner group" data-cta="next-show">
+      <span class="tag-mono text-red">{t.tag[lang]}</span>
+      <span class="body">
+        <span class="line">{t.line[lang].replace('{event}', show.event)}</span>
+        <span class="meta tag-mono">{when} · {show.venue}</span>
+      </span>
+      <span class="btn btn-red shrink-0">{t.cta[lang]} <span class="arrow" aria-hidden="true">→</span></span>
+    </a>
+  </aside>
+)}
+
+<script is:inline>
+  document.querySelectorAll('[data-next-show]').forEach(function (el) {
+    if (new Date(el.getAttribute('data-end')) < new Date()) el.hidden = true;
+  });
+</script>
+
+<style>
+  .banner {
+    display: grid; align-items: center; gap: 1.25rem 2.5rem;
+    grid-template-columns: 1fr;
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: 1.25rem;
+    background: var(--color-ink); color: var(--color-paper);
+  }
+  .body { display: grid; gap: 0.35rem; }
+  .line { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; max-width: 34ch; }
+  .meta { color: rgb(250 247 245 / 0.7); }
+  .banner .btn { justify-self: start; }
+  @media (min-width: 768px) {
+    .banner { grid-template-columns: auto 1fr auto; }
+  }
+</style>

@@ -2,7 +2,7 @@
 // One page per trade show in src/data/shows.ts, at /{slug}.
 import Base from '../layouts/Base.astro';
 import ShowPage from '../components/ShowPage.astro';
-import { shows, type Show } from '../data/shows';
+import { liveShows as shows, type Show } from '../data/shows';
 import { breadcrumbs } from '../lib/schema';
 
 export function getStaticPaths() {

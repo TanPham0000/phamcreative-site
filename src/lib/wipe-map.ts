@@ -6,7 +6,7 @@ import { servicePages } from '../data/services';
 import { serviceNames } from '../data/service-names';
 import { getProjects } from './projects';
 import { localize } from '../i18n';
-import { shows } from '../data/shows';
+import { liveShows as shows } from '../data/shows';
 
 type T = { en: string; nl: string };
 let cache: Record<string, string> | undefined;
