@@ -1,9 +1,11 @@
+import { showLangs } from '../data/shows';
 export const languages = { en: 'English', nl: 'Nederlands' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
 
 export function getLang(url: URL): Lang {
   const first = url.pathname.split('/')[1]?.replace(/\.html$/, '');
+  if (first && showLangs[`/${first}`]) return showLangs[`/${first}`];
   return first === 'nl' ? 'nl' : 'en';
 }
 

@@ -5,11 +5,13 @@
 // the full menu.
 import { nav, contact, cta } from '../data/site';
 import { getLang, localize } from '../i18n';
+import { showLangs } from '../data/shows';
 
 const lang = getLang(Astro.url);
 // Pages without a translation (the 404) switch to the other language's home.
 const raw = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-const path = /(^|\/)404$/.test(raw) ? '/' : raw;
+const path = /(^|\/)404$/.test(raw) || showLangs[raw] ? '/' : raw;
+// Show pages (src/data/shows.ts) exist in one language: the switch goes home.
 const base = localize(path, 'en');
 const isActive = (href: string) => base === href || base.startsWith(href + '/');
 const other = lang === 'en' ? 'nl' : 'en';

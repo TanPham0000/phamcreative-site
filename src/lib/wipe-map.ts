@@ -6,6 +6,7 @@ import { servicePages } from '../data/services';
 import { serviceNames } from '../data/service-names';
 import { getProjects } from './projects';
 import { localize } from '../i18n';
+import { shows } from '../data/shows';
 
 type T = { en: string; nl: string };
 let cache: Record<string, string> | undefined;
@@ -19,6 +20,7 @@ export async function wipeMap(): Promise<Record<string, string>> {
     ['/privacy', { en: 'Privacy', nl: 'Privacy' }],
     ['/terms', { en: 'Terms', nl: 'Voorwaarden' }],
     ['/helsinki', { en: 'Helsinki', nl: 'Helsinki' }],
+    ...shows.map((s): [string, T] => [`/${s.slug}`, { en: s.event, nl: s.event }]),
   ];
   for (const p of await getProjects()) pages.push([`/projects/${p.slug}`, { en: p.en.title, nl: p.nl.title }]);
   const map: Record<string, string> = {};

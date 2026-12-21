@@ -728,7 +728,7 @@ export const servicePages: ServicePage[] = [
       },
       faqTravel,
     ],
-    related: ['saxum-office', 'all4running', 'peak-design'],
+    related: ['saxum-office', 'sunrock-x-welkoop', 'all4running'],
   },
   {
     slug: 'travel',

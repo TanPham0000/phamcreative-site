@@ -8,6 +8,7 @@ import { contact, nav } from '../data/site';
 import { servicePages, serviceGroups } from '../data/services';
 import { serviceNames } from '../data/service-names';
 import { getLang, localize } from '../i18n';
+import { showLangs } from '../data/shows';
 import { getImage } from 'astro:assets';
 import { getProjects } from '../lib/projects';
 
@@ -20,7 +21,8 @@ const trail = await Promise.all(
 const lang = getLang(Astro.url);
 const year = new Date().getFullYear();
 const raw = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-const path = /(^|\/)404$/.test(raw) ? '/' : raw; // the 404 has no Dutch twin
+const path = /(^|\/)404$/.test(raw) || showLangs[raw] ? '/' : raw; // the 404 has no Dutch twin
+// Show pages (src/data/shows.ts) exist in one language: the switch goes home.
 const other = lang === 'en' ? 'nl' : 'en';
 const t = {
   contact: { en: 'Contact', nl: 'Contact' },

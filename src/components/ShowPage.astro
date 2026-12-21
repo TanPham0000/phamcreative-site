@@ -1,0 +1,224 @@
+---
+// "We're on the floor" page for one trade show. All copy comes from the show's
+// entry in src/data/shows.ts, in that show's language. The booking calendar is
+// the official Cal.com inline embed, loaded in the browser only, with a plain
+// link underneath in case it does not load.
+import { Image } from 'astro:assets';
+import type { Show } from '../data/shows';
+import type { ImageMetadata } from 'astro';
+import Faq from './Faq.astro';
+import YouTube from './YouTube.astro';
+import { getProjects } from '../lib/projects';
+import { contact } from '../data/site';
+import heroImg from '../assets/hero/05-huishoudbeurs.jpg';
+
+interface Props { show: Show }
+const { show: s } = Astro.props;
+const lang = s.lang;
+const calUrl = `https://cal.com/${s.calLink}`;
+const t = {
+  heroAlt: { en: 'An exhibition hall at RAI Amsterdam from above', nl: 'Een beurshal in de RAI Amsterdam van bovenaf' },
+  problem: { en: 'The problem', nl: 'Het probleem' },
+  faqSub: { en: 'What exhibitors ask us.', nl: 'Wat standhouders ons vragen.' },
+  loading: { en: 'Loading the calendar…', nl: 'De agenda laadt…' },
+};
+// FAQ component takes { en, nl } pairs; a show is written in one language.
+const projects = await getProjects();
+const photos = s.work.photos
+  .map(({ project, index }) => { const p = projects.find((x) => x.slug === project); return index < 0 ? p?.cover : p?.gallery[index]; })
+  .filter(Boolean) as { src: ImageMetadata; alt: string }[];
+const [film, ...clips] = s.work.videos;
+const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a } }));
+---
+
+<section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper" data-hero>
+  <div class="absolute inset-0 -z-10" data-hero-media>
+    <Image src={heroImg} alt={t.heroAlt[lang]} widths={[960, 1440, 1920, 2400]} sizes="100vw" class="fill" loading="eager" fetchpriority="high" />
+  </div>
+  <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="wrap pb-[clamp(3rem,8vw,6rem)]">
+    <h1 class="text-display max-w-[16ch]" data-split>{s.hero.h1}</h1>
+    <p class="mt-6 max-w-[38ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{s.hero.sub}</p>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" data-hero-intro>
+      <a href="#boek" class="btn btn-red" data-cta="show-hero">{s.hero.cta} <span class="arrow" aria-hidden="true">↓</span></a>
+      <p class="tag-mono text-paper/80">{s.dates} · {s.venue}</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap py-[var(--section)]" aria-label={t.problem[lang]}>
+  <p class="max-w-[30ch] text-h2" data-split>{s.problem.join(' ')}</p>
+</section>
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="slot-h">
+  <div class="grid gap-x-12 gap-y-10 border-t border-ink/15 pt-10 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <h2 id="slot-h" class="text-h2" data-split>{s.slot.h}</h2>
+      <p class="mt-6 max-w-[22ch] text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-red" data-reveal>{s.slot.lead}</p>
+    </div>
+    <div class="lg:col-span-6 lg:col-start-7" data-reveal>
+      <ul class="slot-list">
+        {s.slot.items.map((item, i) => (
+          <li><span class="font-mono text-sm text-ink-3">{String(i + 1).padStart(2, '0')}</span><span>{item}</span></li>
+        ))}
+      </ul>
+      <p class="mt-6 font-semibold">{s.slot.price}</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="work-h">
+  <div class="sec-head mb-10">
+    <h2 id="work-h" class="text-h2" data-split>{s.work.h}</h2>
+    <p>{s.work.sub}</p>
+  </div>
+  {film && (
+    <figure data-reveal>
+      {film.kind === 'file'
+        ? <video src={film.src} poster={film.poster} controls playsinline preload="none" class="aspect-video w-full bg-ink object-cover" aria-label={film.title}></video>
+        : <YouTube url={film.url} title={film.title} poster="maxres" />}
+      <figcaption class="mt-3 text-sm text-ink-2">{film.caption}</figcaption>
+    </figure>
+  )}
+  {clips.length > 0 && (
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      {clips.map((v) => (
+        <figure data-reveal>
+          {v.kind === 'file'
+            ? <video src={v.src} poster={v.poster} controls playsinline preload="none" class="aspect-video w-full bg-ink object-cover" aria-label={v.title}></video>
+            : <YouTube url={v.url} title={v.title} />}
+          <figcaption class="mt-3 text-sm text-ink-2">{v.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
+  {photos.length > 0 && (
+    <ul class="stand-grid mt-10">
+      {photos.map((ph) => (
+        <li data-reveal><Image src={ph.src} alt={ph.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 33vw, 50vw" class="h-full w-full object-cover" /></li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<section class="wrap pb-[var(--section)]" aria-labelledby="steps-h">
+  <h2 id="steps-h" class="text-h2 mb-10" data-split>{s.steps.h}</h2>
+  <ol class="grid gap-8 md:grid-cols-3">
+    {s.steps.items.map((st, i) => (
+      <li class="border-t border-ink/15 pt-6" data-reveal>
+        <span class="tag-mono text-red-deep">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="mt-4 text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">{st.h}</h3>
+        <p class="mt-3 max-w-[34ch] text-ink-2">{st.p}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section id="boek" class="booking bg-ink text-paper" aria-labelledby="book-h">
+  <div class="wrap py-[var(--section)]">
+    <div class="grid gap-x-12 gap-y-6 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="book-h" class="text-display" data-split>{s.booking.h}</h2>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7 lg:self-end" data-reveal>
+        <p class="text-lead !leading-[1.26] text-paper">{s.booking.scarcity}</p>
+        <p class="mt-2 text-paper/70">{s.slot.price}</p>
+        <p class="mt-2 text-paper/70">{s.booking.payment}</p>
+      </div>
+    </div>
+    <div class="cal-wrap mt-12" data-lenis-prevent>
+      <div class="cal-inline" data-cal-inline data-cal-link={s.calLink} data-cal-ns={s.slug} data-cal-lang={lang}>
+        <p class="cal-loading tag-mono text-paper/60">{t.loading[lang]}</p>
+      </div>
+    </div>
+    <p class="cal-fallback mt-6 text-paper/70" data-cal-fallback>
+      {s.booking.fallback} <a href={calUrl} class="link text-paper" target="_blank" rel="noopener" data-cta="show-cal-link">{calUrl.replace('https://', '')}</a>.
+    </p>
+    <p class="mt-2 text-paper/70">
+      {s.booking.custom} <a href={`mailto:${contact.email}?subject=${encodeURIComponent(s.event)}`} class="link text-paper" data-cta="show-mail">{contact.email}</a>.
+    </p>
+  </div>
+</section>
+
+<div class="pt-[var(--section)]">
+  <Faq items={faq} lang={lang} sub={t.faqSub} show={4} id="show-faq" />
+</div>
+
+<style>
+  .slot-list { border-top: 1px solid rgb(34 28 24 / 0.15); }
+  .slot-list li {
+    display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline;
+    padding: 1rem 0; border-bottom: 1px solid rgb(34 28 24 / 0.15);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; letter-spacing: -0.01em;
+  }
+  .stand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .stand-grid li { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+  .stand-grid :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 768px) { .stand-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cal-inline { min-height: 640px; width: 100%; overflow: auto; }
+  .cal-loading { padding: 2rem 0; }
+  /* Hide the loading line once Cal.com has put its frame in. */
+  .cal-inline:has(iframe) .cal-loading { display: none; }
+  /* Made prominent when the embed fails (see script). */
+  .cal-failed .cal-inline { min-height: 0; }
+  .cal-failed .cal-loading { display: none; }
+  .cal-failed .cal-fallback { font-size: 1.25rem; color: var(--color-paper); }
+</style>
+
+<script>
+  // Official Cal.com embed snippet (cal.com/docs), started when the booking
+  // section gets close, so the calendar does not slow down the first view.
+  type CalFn = ((...args: unknown[]) => void) & { loaded?: boolean; ns: Record<string, CalFn>; q: unknown[] };
+  const el = document.querySelector<HTMLElement>('[data-cal-inline]');
+  const section = document.getElementById('boek');
+  if (el && section) {
+    const { calLink = '', calNs = 'show' } = el.dataset;
+    const fail = () => section.classList.add('cal-failed');
+    const start = () => {
+      const w = window as unknown as { Cal?: CalFn };
+      (function (C: Window & { Cal?: CalFn }, A: string, L: string) {
+        const p = (a: CalFn, ar: unknown) => { a.q.push(ar); };
+        const d = C.document;
+        C.Cal = C.Cal || (function (this: unknown, ...ar: unknown[]) {
+          const cal = C.Cal!;
+          if (!cal.loaded) {
+            cal.ns = {};
+            cal.q = cal.q || [];
+            const sc = d.createElement('script');
+            sc.src = A;
+            sc.onerror = fail;
+            d.head.appendChild(sc);
+            cal.loaded = true;
+          }
+          if (ar[0] === L) {
+            const api = (function (...a: unknown[]) { p(api, a); }) as CalFn;
+            const namespace = ar[1];
+            api.q = api.q || [];
+            if (typeof namespace === 'string') {
+              cal.ns[namespace] = cal.ns[namespace] || api;
+              p(cal.ns[namespace], ar);
+              p(cal, ['initNamespace', namespace]);
+            } else p(cal, ar);
+            return;
+          }
+          p(cal, ar);
+        } as CalFn);
+      })(window, 'https://app.cal.com/embed/embed.js', 'init');
+      const Cal = w.Cal!;
+      Cal('init', calNs, { origin: 'https://app.cal.com' });
+      Cal.ns[calNs]('inline', { elementOrSelector: el, calLink, config: { layout: 'month_view', theme: 'dark' } });
+      Cal.ns[calNs]('ui', {
+        theme: 'dark',
+        cssVarsPerTheme: { dark: { 'cal-brand': '#E0301E' }, light: { 'cal-brand': '#E0301E' } },
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+      });
+      // No frame after 12 seconds: the link below takes over.
+      setTimeout(() => { if (!el.querySelector('iframe')) fail(); }, 12000);
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { rootMargin: '800px 0px' });
+    io.observe(section);
+  }
+</script>
