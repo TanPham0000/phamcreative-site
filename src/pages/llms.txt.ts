@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 import { servicePages } from '../data/services';
 import { faq, contact } from '../data/site';
 import { getProjects } from '../lib/projects';
+import { liveShows } from '../data/shows';
 import { serviceNames } from '../data/service-names';
 
 const SITE = 'https://phamcreative.nl';
@@ -23,6 +24,11 @@ export const GET: APIRoute = async () => {
     '## Services',
     ...servicePages.map((s) => `- [${serviceNames[s.slug]?.en ?? clean(s.title.en)}](${SITE}${s.path}): ${clean(s.seo.description.en)}`),
     '',
+    ...(liveShows.length ? [
+      '## Trade shows: book a Show Slot',
+      ...liveShows.map((s) => `- [${s.event}](${SITE}/${s.slug}): ${s.start} to ${s.end}, ${s.venue}. ${s.slot.what} ${s.slot.items.join(', ')}. ${s.slot.lead} ${s.slot.price}`),
+      '',
+    ] : []),
     '## Projects',
     ...projects.map((p) => `- [${p.en.title}](${SITE}/projects/${p.slug}): ${clean(p.seo?.description || p.en.description)}`),
     '',

@@ -6,6 +6,7 @@ import type { Lang } from '../i18n';
 import { localize } from '../i18n';
 import { contact } from '../data/site';
 import { serviceNames } from '../data/service-names';
+import { showLangs, type Show } from '../data/shows';
 
 export const SITE = 'https://phamcreative.nl';
 const ORG = `${SITE}/#org`;
@@ -13,7 +14,8 @@ const WEB = `${SITE}/#website`;
 type T = { en: string; nl: string };
 type Node = Record<string, unknown>;
 
-const abs = (path: string, lang: Lang) => new URL(localize(path, lang), SITE).href.replace(/\/$/, '') || SITE;
+// Show pages have one address, whatever their language.
+const abs = (path: string, lang: Lang) => new URL(showLangs[path] ? path : localize(path, lang), SITE).href.replace(/\/$/, '') || SITE;
 const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 export function organization(lang: Lang): Node {
@@ -87,5 +89,30 @@ export function project(p: { slug: string; en: { title: string; description: str
     ...(p.year ? { dateCreated: String(p.year).slice(0, 4) } : {}),
     ...(p.image ? { image: new URL(p.image, SITE).href } : {}),
     inLanguage: lang === 'nl' ? 'nl-NL' : 'en-GB',
+  };
+}
+
+/** A Show Slot: the offer on a trade show page, with its price, place and period. */
+export function showSlot(s: Show): Node {
+  const url = abs(`/${s.slug}`, s.lang);
+  return {
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: `${s.short} Show Slot ${s.start.slice(0, 4)}`,
+    serviceType: s.lang === 'nl' ? 'Foto en video op je beursstand' : 'Trade fair stand photo and video',
+    description: `${s.slot.what} ${s.slot.lead}`,
+    url,
+    image: new URL(s.ogImage, SITE).href,
+    provider: { '@id': ORG },
+    areaServed: { '@type': 'Place', name: s.venue, address: { '@type': 'PostalAddress', addressLocality: 'Amsterdam', addressCountry: 'NL' } },
+    audience: { '@type': 'BusinessAudience', audienceType: s.lang === 'nl' ? `Exposanten op ${s.event}` : `Exhibitors at ${s.event}` },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: s.slot.h, itemListElement: s.slot.items.map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })) },
+    offers: {
+      '@type': 'Offer',
+      url: `${url}#boek`,
+      priceCurrency: 'EUR',
+      priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: s.slot.priceFrom, priceCurrency: 'EUR', unitText: 'slot', valueAddedTaxIncluded: false },
+      availabilityEnds: s.end,
+    },
   };
 }

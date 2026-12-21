@@ -15,6 +15,7 @@ import heroImg from '../assets/hero/05-huishoudbeurs.jpg';
 interface Props { show: Show }
 const { show: s } = Astro.props;
 const lang = s.lang;
+const quoteUrl = `mailto:${contact.email}?subject=${encodeURIComponent(s.quote.subject)}&body=${encodeURIComponent(s.quote.body.replace(/\n/g, '\r\n'))}`;
 const calUrl = `https://cal.com/${s.calLink}`;
 const t = {
   heroAlt: { en: 'An exhibition hall at RAI Amsterdam from above', nl: 'Een beurshal in de RAI Amsterdam van bovenaf' },
@@ -25,7 +26,7 @@ const t = {
 // FAQ component takes { en, nl } pairs; a show is written in one language.
 const projects = await getProjects();
 const photos = s.work.photos
-  .map(({ project, index }) => { const p = projects.find((x) => x.slug === project); return index < 0 ? p?.cover : p?.gallery[index]; })
+  .map(({ project, index, alt }) => { const p = projects.find((x) => x.slug === project); const g = index < 0 ? p?.cover : p?.gallery[index]; return g && { src: g.src, alt }; })
   .filter(Boolean) as { src: ImageMetadata; alt: string }[];
 const [film, ...clips] = s.work.videos;
 const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a } }));
@@ -39,10 +40,11 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
   <div class="wrap pb-[clamp(3rem,8vw,6rem)]">
     <h1 class="text-display max-w-[16ch]" data-split>{s.hero.h1}</h1>
     <p class="mt-6 max-w-[38ch] text-lead !leading-[1.26] text-paper/90" data-hero-intro>{s.hero.sub}</p>
-    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" data-hero-intro>
+    <div class="mt-8 flex flex-wrap items-center gap-2" data-hero-intro>
       <a href="#boek" class="btn btn-red" data-cta="show-hero">{s.hero.cta} <span class="arrow" aria-hidden="true">↓</span></a>
-      <p class="tag-mono text-paper/80">{s.dates} · {s.venue}</p>
+      <a href={quoteUrl} class="btn btn-glass" data-cta="show-hero-quote">{s.quote.cta} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
+    <p class="tag-mono mt-6 text-paper/80" data-hero-intro>{s.dates} · {s.venue}</p>
   </div>
 </section>
 
@@ -57,6 +59,7 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
       <p class="mt-6 max-w-[22ch] text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-red" data-reveal>{s.slot.lead}</p>
     </div>
     <div class="lg:col-span-6 lg:col-start-7" data-reveal>
+      <p class="mb-6 max-w-[48ch] text-lead !leading-[1.35] text-ink-2">{s.slot.what}</p>
       <ul class="slot-list">
         {s.slot.items.map((item, i) => (
           <li><span class="font-mono text-sm text-ink-3">{String(i + 1).padStart(2, '0')}</span><span>{item}</span></li>
@@ -123,7 +126,10 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
       <div class="lg:col-span-6 lg:col-start-7 lg:self-end" data-reveal>
         <p class="text-lead !leading-[1.26] text-paper">{s.booking.scarcity}</p>
         <p class="mt-2 text-paper/70">{s.slot.price}</p>
-        <p class="mt-2 text-paper/70">{s.booking.payment}</p>
+        <div class="mt-8 border-t border-paper/20 pt-6">
+          <p class="max-w-[44ch] text-paper/70">{s.quote.line}</p>
+          <a href={quoteUrl} class="btn btn-glass mt-4" data-cta="show-quote">{s.quote.cta} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
       </div>
     </div>
     <div class="cal-wrap mt-12" data-lenis-prevent>
@@ -141,7 +147,7 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
 </section>
 
 <div class="pt-[var(--section)]">
-  <Faq items={faq} lang={lang} sub={t.faqSub} show={4} id="show-faq" />
+  <Faq items={faq} lang={lang} sub={t.faqSub} show={6} id="show-faq" />
 </div>
 
 <style>

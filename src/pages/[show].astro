@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import ShowPage from '../components/ShowPage.astro';
 import { liveShows as shows, type Show } from '../data/shows';
-import { breadcrumbs } from '../lib/schema';
+import { breadcrumbs, faqPage, showSlot } from '../lib/schema';
 
 export function getStaticPaths() {
   return shows.map((show) => ({ params: { show: show.slug }, props: { show } }));
@@ -11,6 +11,10 @@ export function getStaticPaths() {
 const { show } = Astro.props as { show: Show };
 ---
 <Base title={show.seo.title} description={show.seo.description} image={show.ogImage} translated={false}
-  schema={[breadcrumbs([{ name: show.event, path: `/${show.slug}` }], show.lang)]}>
+  schema={[
+    showSlot(show),
+    faqPage(show.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a } })), show.lang),
+    breadcrumbs([{ name: show.event, path: `/${show.slug}` }], show.lang),
+  ]}>
   <ShowPage show={show} />
 </Base>
