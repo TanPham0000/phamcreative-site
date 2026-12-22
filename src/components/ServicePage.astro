@@ -128,7 +128,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {s.videos && (
-  <section class="films pt-[var(--section)]" aria-label={t.films[lang]}>
+  <section data-section="films" class="films pt-[var(--section)]" aria-label={t.films[lang]}>
     <div class="wrap pb-8"><h2 class="text-h1" data-split>{t.films[lang]}</h2></div>
     <div class="grid gap-[var(--gap-photo)] px-[var(--gap-photo)]">
       {s.videos.map((v) => (
@@ -144,13 +144,13 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {s.statement && (
-  <section class="wrap py-[var(--section)]">
+  <section data-section="statement" class="wrap py-[var(--section)]">
     <p class="statement" data-split>{s.statement[lang]}</p>
   </section>
 )}
 
 {s.highlight && highlightProject && (
-  <section class="case relative isolate overflow-hidden text-paper" aria-label={t.results[lang]}>
+  <section data-section="results" class="case relative isolate overflow-hidden text-paper" aria-label={t.results[lang]}>
     <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
       <Image src={highlightProject.cover.src} alt="" widths={[960, 1440, 1920, 2048]} sizes="100vw" class="fill" data-parallax="8" />
     </div>
@@ -178,7 +178,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 {s.slug === 'multicam' && <CameraPlan lang={lang} />}
 
 {!s.deliverables && (
-<section class="wrap py-[var(--section)]">
+<section data-section="how" class="wrap py-[var(--section)]">
   <h2 class="text-h2" data-split>{t.how[lang]}</h2>
   <div class:list={['mt-8 grid gap-x-10 gap-y-12', s.blocks.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3']}>
     {s.blocks.map((b, i) => (
@@ -201,7 +201,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {s.deliverables && (
-  <section class="wrap py-[var(--section)]">
+  <section data-section="includes" class="wrap py-[var(--section)]">
     <h2 class="text-h1" data-split>{t.includes[lang]}</h2>
     {s.deliverables.length % 3 === 0 ? (
       <ul class="mt-8 grid gap-px overflow-hidden rounded-2xl bg-line sm:grid-cols-2 lg:grid-cols-3">
@@ -231,7 +231,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {s.compare && (
-  <section class="wrap pb-[var(--section)]">
+  <section data-section="compare" class="wrap pb-[var(--section)]">
     <div class="compare" data-reveal>
       <div class="row head"><span></span><span>{s.compare.a[lang]}</span><span class="b">{s.compare.b[lang]}</span></div>
       {s.compare.rows.map((r) => (
@@ -257,7 +257,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 </section>
 
 {s.steps && (
-  <section class="py-[var(--section)]">
+  <section data-section="steps" class="py-[var(--section)]">
     <div class="wrap">
       <h2 class="text-h1" data-split>{t.stepsH[lang]}</h2>
       <ol class="mt-8 grid gap-8 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={`--n:${s.steps.length}`}>
@@ -293,7 +293,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {s.packages && (
-  <section class="py-[var(--section)]">
+  <section data-section="options" class="py-[var(--section)]">
     <div class="wrap">
       <div class="sec-head">
         <h2 class="text-h2" data-split>{s.packages.length > 1 ? t.options[lang] : t.get[lang]}</h2>
@@ -317,7 +317,7 @@ const statText = (v: string | { en: string; nl: string }) => (typeof v === 'stri
 )}
 
 {floor.length > 0 && (
-  <section class="pt-[var(--section)]" aria-label={(s.galleryTitle ?? t.galleryH)[lang]}>
+  <section data-section="gallery" class="pt-[var(--section)]" aria-label={(s.galleryTitle ?? t.galleryH)[lang]}>
     <div class="wrap pb-8"><h2 class="text-h1" data-split>{(s.galleryTitle ?? t.galleryH)[lang]}</h2></div>
     <div class="gal px-[var(--gap-photo)]">
       {floor.map((g, i) => (

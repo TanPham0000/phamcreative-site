@@ -11,7 +11,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 
-<section class="wrap py-[var(--section)]" aria-label={lang === 'nl' ? 'Wat we doen' : 'What we do'}>
+<section data-section="what-we-do" class="wrap py-[var(--section)]" aria-label={lang === 'nl' ? 'Wat we doen' : 'What we do'}>
   <p class="sentence" data-sentence>
     {lang === 'nl' ? (
       <Fragment>

@@ -23,7 +23,7 @@ const when = show
 ---
 
 {show && (
-  <aside class="wrap pt-4 pb-16" data-next-show data-end={`${show.end}T23:59:59+01:00`} aria-label={t.tag[lang]}>
+  <aside class="wrap pt-4 pb-16" data-next-show data-section="next-show" data-end={`${show.end}T23:59:59+01:00`} aria-label={t.tag[lang]}>
     <a href={`/${show.slug}`} class="banner group" data-cta="next-show">
       <span class="tag-mono text-red">{t.tag[lang]}</span>
       <span class="body">

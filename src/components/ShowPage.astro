@@ -48,7 +48,7 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
   </div>
 </section>
 
-<section class="wrap py-[var(--section)]" aria-label={t.problem[lang]}>
+<section class="wrap py-[var(--section)]" data-section="problem" aria-label={t.problem[lang]}>
   <p class="max-w-[30ch] text-h2" data-split>{s.problem.join(' ')}</p>
 </section>
 
@@ -213,6 +213,17 @@ const faq = s.faq.map((f) => ({ q: { en: f.q, nl: f.q }, a: { en: f.a, nl: f.a }
       const Cal = w.Cal!;
       Cal('init', calNs, { origin: 'https://app.cal.com' });
       Cal.ns[calNs]('inline', { elementOrSelector: el, calLink, config: { layout: 'month_view', theme: 'dark' } });
+      // The funnel: calendar on screen, then a slot booked. No visitor details.
+      // Cal.com sends the old and the new event name for one booking.
+      let booked = 0;
+      const onBooked = () => {
+        if (Date.now() - booked < 5000) return;
+        booked = Date.now();
+        window.phamTrack?.('slot_booked', { show: calNs, page: location.pathname });
+      };
+      Cal.ns[calNs]('on', { action: 'linkReady', callback: () => window.phamTrack?.('calendar_view', { show: calNs, page: location.pathname }) });
+      Cal.ns[calNs]('on', { action: 'bookingSuccessful', callback: onBooked });
+      Cal.ns[calNs]('on', { action: 'bookingSuccessfulV2', callback: onBooked });
       Cal.ns[calNs]('ui', {
         theme: 'dark',
         cssVarsPerTheme: { dark: { 'cal-brand': '#E0301E' }, light: { 'cal-brand': '#E0301E' } },

@@ -52,7 +52,7 @@ const days = ['1', '2', '3', '4+'];
 const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via phamcreative.nl';
 ---
 
-<section class="wrap pt-[calc(var(--nav-h)+5rem)] pb-[var(--section)]">
+<section data-section="brief" class="wrap pt-[calc(var(--nav-h)+5rem)] pb-[var(--section)]">
   <div class="grid gap-12 lg:grid-cols-12">
     <div class="lg:col-span-5">
       <h1 class="text-display" data-split>{t.h1[lang]}</h1>
@@ -217,12 +217,17 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
       gsap.to(from, { x: -40 * dir, autoAlpha: 0, duration: 0.35, ease: 'power2.in', onComplete: swap });
     };
 
-    next.addEventListener('click', () => { if (valid(i)) show(i + 1, 1); });
+    const forward = () => {
+      if (!valid(i)) return;
+      window.phamTrack?.('brief_step', { step: i + 1, page: location.pathname });
+      show(i + 1, 1);
+    };
+    next.addEventListener('click', forward);
     back.addEventListener('click', () => show(i - 1, -1));
     form.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && i < steps.length - 1) {
         e.preventDefault();
-        if (valid(i)) show(i + 1, 1);
+        forward();
       }
     });
 
@@ -263,6 +268,7 @@ const subject = lang === 'nl' ? 'Briefing via phamcreative.nl' : 'Brief via pham
       const keys: Record<string, string> = JSON.parse(form.dataset.keys ?? '{}');
       const body = Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${keys[k] ?? k}: ${v}`).join('\n');
       location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(form.dataset.subject ?? '')}&body=${encodeURIComponent(body)}`;
+      window.phamTrack?.('brief_mail', { page: location.pathname });
       finish(doneText.dataset.mail!);
     });
   }

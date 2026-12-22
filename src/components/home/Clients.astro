@@ -29,7 +29,7 @@ const size = (m: ImageMetadata, slug: string) => {
 const name = (slug: string) => slug.replace(/-wide$/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 ---
 
-<section class="clients relative py-12" aria-label={label[lang]}>
+<section data-section="clients" class="clients relative py-12" aria-label={label[lang]}>
   <button type="button" class="mq-toggle" data-marquee-toggle aria-pressed="false" data-pause={pause[lang]} data-play={play[lang]}>
     <span class="sr-only" data-marquee-label>{pause[lang]}</span>
     <span class="ico" aria-hidden="true"></span>
