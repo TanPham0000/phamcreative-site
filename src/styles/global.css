@@ -418,3 +418,13 @@ html.js [data-split] { visibility: hidden; }
   mix-blend-mode: overlay;
   opacity: 0.32;
 }
+
+/* In the live build Astro's own image styles (height: auto, max-width: 100%)
+   beat Tailwind's layered utilities. These keep the sizes set in the markup. */
+img[data-astro-image].h-6 { height: 1.5rem; }
+img[data-astro-image].h-8 { height: 2rem; }
+img[data-astro-image].h-9 { height: 2.25rem; }
+img[data-astro-image].h-full { height: 100%; }
+img[data-astro-image].max-w-\[7rem\] { max-width: 7rem; }
+img[data-astro-image].max-w-\[9rem\] { max-width: 9rem; }
+img[data-astro-image].object-contain { object-fit: contain; }

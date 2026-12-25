@@ -49,7 +49,7 @@ const items = servicePages.map((s, i) => {
           <p class="tag-mono text-paper/70"><span aria-hidden="true">[ </span>{g.label[lang]}<span aria-hidden="true"> ]</span></p>
           <ol class="mb-3 grid gap-y-1.5 md:mb-0 md:flex md:flex-wrap md:gap-x-6 md:gap-y-2">
             {items.filter(({ s }) => s.group === g.id).map(({ s, n }) => (
-              <li><a href={`#${s.slug}`} class="link"><span class="inline-block w-7 font-mono text-sm tabular-nums text-paper/70 md:w-auto">{n}</span> {serviceNames[s.slug][lang]}</a></li>
+              <li><a href={localize(s.path, lang)} class="link"><span class="inline-block w-7 font-mono text-sm tabular-nums text-paper/70 md:w-auto">{n}</span> {serviceNames[s.slug][lang]}</a></li>
             ))}
           </ol>
         </>
