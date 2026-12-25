@@ -10,9 +10,10 @@ import YouTube from './YouTube.astro';
 import { getProjects, type Project } from '../lib/projects';
 import { localize, type Lang } from '../i18n';
 
-interface Props { project: Project; lang: Lang }
+interface Props { project: Project; lang: Lang; flagship?: boolean }
 const { project: p, lang } = Astro.props;
 const copy = p[lang];
+const hasCase = Astro.props.flagship ?? false;
 
 const all = await getProjects();
 const next = all.find((x) => x.slug === p.next && x.slug !== p.slug)
@@ -40,7 +41,7 @@ const t = {
 };
 const facts: [string, string][] = ([
   [t.client[lang], p.client],
-  [t.service[lang], p.category],
+  [t.service[lang], lang === 'nl' && p.category === 'Multicam, design and photography' ? 'Multicam, design en fotografie' : p.category],
   [t.year[lang], p.year],
   [t.credits[lang], p.credits],
 ] as [string, string][]).filter(([, v]) => v);
@@ -94,7 +95,10 @@ const big = await Promise.all(gallery.map((g) => getImage({ src: g.src, width: M
     </div>
   </header>
 
-  <section class="wrap py-[var(--section)]">
+  {/* A flagship case brings its own story (see TedxCase.astro). */}
+  {hasCase && <slot name="case" />}
+
+  {!hasCase && <section class="wrap py-[var(--section)]">
     {(copy.challenge || copy.approach || copy.results) && (
       <div class:list={['story', copy.results && 'with-results']}>
         {copy.challenge && (
@@ -146,9 +150,9 @@ const big = await Promise.all(gallery.map((g) => getImage({ src: g.src, width: M
         )}
       </div>
     )}
-  </section>
+  </section>}
 
-  {p.videos.length > 0 && (
+  {!hasCase && p.videos.length > 0 && (
     <section class="wrap grid gap-4 pb-16 md:grid-cols-2">
       {p.videos.map((v) => <YouTube url={v.url} title={v.title} />)}
     </section>

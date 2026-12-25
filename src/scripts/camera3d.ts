@@ -5,7 +5,7 @@ import { seats, vfovDeg } from '../lib/geometry';
 
 const V = THREE.Vector3;
 
-export async function init(canvas: HTMLCanvasElement, venue: Venue, cams: Camera[], opts: { onPick: (id: number) => void; onLens?: (id: number, f: number) => void }) {
+export async function init(canvas: HTMLCanvasElement, venue: Venue, cams: Camera[], opts: { screen?: string; onPick: (id: number) => void; onLens?: (id: number, f: number) => void }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -47,21 +47,50 @@ export async function init(canvas: HTMLCanvasElement, venue: Venue, cams: Camera
   const carpet = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), std(0xe00000, { emissive: 0x300000, roughness: 0.9 }));
   carpet.rotation.x = -Math.PI / 2; carpet.position.set(stageX, st.height + 0.005, 0); scene.add(carpet);
 
-  // screen texture
-  const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 576;
-  const drawScreen = () => {
-    const g = sc.getContext('2d')!;
-    const gr = g.createLinearGradient(0, 0, 1024, 576); gr.addColorStop(0, '#1d1d1d'); gr.addColorStop(1, '#0b0b0b');
-    g.fillStyle = gr; g.fillRect(0, 0, 1024, 576);
-    g.fillStyle = '#f2f0ec'; g.font = '800 118px Switzer, sans-serif'; g.fillText(venue.screenText[0] ?? '', 72, 330);
-    g.fillStyle = '#e00000'; g.fillRect(72, 372, 70, 70);
-    g.fillStyle = '#9b9893'; g.font = '400 30px "Space Mono", monospace'; g.fillText(venue.screenText[1] ?? '', 170, 420);
+  // Screens: the heat map look of the day on the main screen and both side walls.
+  const canvasTex = (w: number, h: number) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return { g: c.getContext('2d')!, t };
   };
-  drawScreen();
-  const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.05), new THREE.MeshBasicMaterial({ map: tex }));
-  screen.rotation.y = Math.PI / 2; screen.position.set(-L / 2 + 0.03, 3.4, 0); scene.add(screen);
-  document.fonts?.load('800 118px Switzer').then(() => { drawScreen(); tex.needsUpdate = true; }).catch(() => {});
+  const main = canvasTex(1024, 576), side = canvasTex(1024, 360), sign = canvasTex(1536, 256);
+  let heat: HTMLImageElement | null = null;
+  const draw = () => {
+    for (const { g } of [main, side]) {
+      const { width: w, height: h } = g.canvas;
+      g.fillStyle = '#210d0c'; g.fillRect(0, 0, w, h);
+      if (heat) g.drawImage(heat, 0, (h - 576) / 2, 1024, 576);
+    }
+    main.g.fillStyle = '#faf7f5'; main.g.textAlign = 'center';
+    main.g.font = '700 104px Switzer, sans-serif'; main.g.fillText(venue.screenText[0] ?? '', 512, 322);
+    // The lit letters on stage.
+    const s = sign.g; s.clearRect(0, 0, 1536, 256); s.textBaseline = 'alphabetic';
+    s.fillStyle = '#ff2b1e'; s.font = '800 230px Switzer, sans-serif'; s.fillText('TED', 10, 215);
+    const w1 = s.measureText('TED').width; s.font = '800 130px Switzer, sans-serif'; s.fillText('x', 16 + w1, 128);
+    const w2 = s.measureText('x').width; s.fillStyle = '#fff6ee'; s.font = '500 212px Switzer, sans-serif'; s.fillText('Amsterdam', 24 + w1 + w2, 215, 1500 - w1 - w2);
+    [main, side, sign].forEach(({ t }) => (t.needsUpdate = true));
+  };
+  draw();
+  document.fonts?.load('800 118px Switzer').then(draw).catch(() => {});
+  if (opts.screen) { const im = new Image(); im.onload = () => { heat = im; draw(); }; im.src = opts.screen; }
+  const plane = (w: number, h: number, t: THREE.Texture, x: number, y: number, z: number, ry: number, transparent = false) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent }));
+    m.rotation.y = ry; m.position.set(x, y, z); scene.add(m);
+  };
+  plane(6.4, 3.6, main.t, -L / 2 + 0.05, 4.05, 0, Math.PI / 2);
+  plane(8, 2.8, side.t, 0.5, 4.2, W / 2 - 0.05, Math.PI);
+  plane(8, 2.8, side.t, 0.5, 4.2, -W / 2 + 0.05, 0);
+  plane(6.6, 1.1, sign.t, -L / 2 + 0.9, st.height + 0.55, 0, Math.PI / 2, true);
+  // Red-lit plants on both sides of the stage.
+  const leaf = std(0x6e1712, { emissive: 0x2a0503 });
+  for (const z of [-4, 4]) {
+    box(0.35, 0.4, 0.35, 0x151414, -L / 2 + 0.9, st.height + 0.2, z);
+    for (let i = 0; i < 14; i++) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.9, 4), leaf), a = i * 2.4;
+      m.position.set(-L / 2 + 0.9 + Math.cos(a) * 0.28, st.height + 0.75 + (i % 5) * 0.2, z + Math.sin(a) * 0.28);
+      m.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); scene.add(m);
+    }
+  }
 
   // speaker
   const skin = std(0xc9a58a, { roughness: 0.7 }), cloth = std(0xcfc9bf), dark = std(0x1b1b1f, { roughness: 0.8 });
@@ -129,6 +158,7 @@ export async function init(canvas: HTMLCanvasElement, venue: Venue, cams: Camera
   };
   type Rig = { group: THREE.Group; body: THREE.Mesh; stand: THREE.Object3D; sprite: THREE.Sprite; texN: THREE.Texture; texS: THREE.Texture; lines: THREE.LineSegments; face: THREE.Mesh };
   const rigs = new Map<number, Rig>();
+  const venueLens = new Map(cams.map((c) => [c.id, c.lens])); // starting view per camera, for zoom limits
   const pickables: THREE.Object3D[] = [];
   for (const c of cams) {
     const g = new THREE.Group();
@@ -212,7 +242,7 @@ export async function init(canvas: HTMLCanvasElement, venue: Venue, cams: Camera
     if (mode !== 'pov') return;
     e.preventDefault();
     const c = cams.find((x) => x.id === selected)!;
-    const lo = Math.min(...c.lenses), hi = Math.max(...c.lenses);
+    const base = venueLens.get(c.id)!, lo = base * 0.7, hi = base * 1.4;
     c.lens = Math.round(Math.min(hi, Math.max(lo, c.lens * Math.exp(-e.deltaY * 0.0015))));
     update();
     opts.onLens?.(c.id, c.lens);

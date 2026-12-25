@@ -1,0 +1,243 @@
+---
+// The TEDxAmsterdam 2026 story: the result and the space for the films first,
+// then the steps, the 3D room, kit, crew, the day, the intros and the music. Sits inside
+// ProjectPage, between the hero and the photo gallery. Copy: src/data/tedx-case.ts.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import CameraPlan from './CameraPlan.astro';
+import YouTube from './YouTube.astro';
+import { tedx as c } from '../data/tedx-case';
+import type { Project } from '../lib/projects';
+import { localize, type Lang } from '../i18n';
+import Wordmark from './Wordmark.astro';
+import kinesis from '../assets/logos/kinesis-films.png';
+
+interface Props { lang: Lang; videos: Project['videos'] }
+const { lang, videos } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/tedx-amsterdam/main/*.jpg', { eager: true });
+const pic = (n: string) => files[`../assets/projects/tedx-amsterdam/main/${n}.jpg`]?.default;
+
+const dayRows: { n: string; alt: { en: string; nl: string } }[][] = [
+  [
+    { n: 'hall-filling', alt: { en: 'The Grote Zaal filling up before the first talk', nl: 'De Grote Zaal loopt vol voor de eerste talk' } },
+    { n: 'camera-balcony', alt: { en: 'The balcony camera aimed at the stage during a talk', nl: 'De camera op het balkon, gericht op het podium tijdens een talk' } },
+  ],
+  [
+    { n: 'speaker-stage', alt: { en: 'A speaker in a red dress in front of the TEDxAmsterdam letters', nl: 'Een spreker in een rode jurk voor de letters van TEDxAmsterdam' } },
+    { n: 'desk-wide', alt: { en: 'The control desk on the balcony with the stage behind it', nl: 'De regietafel op het balkon met het podium erachter' } },
+    { n: 'stage-front', alt: { en: 'A speaker on the red circle, seen over the first rows', nl: 'Een spreker op de rode cirkel, gezien over de eerste rijen' } },
+  ],
+  [
+    { n: 'desk-crew', alt: { en: 'Crew at the desk while a talk is on', nl: 'Crew aan de regietafel tijdens een talk' } },
+    { n: 'thank-you', alt: { en: 'The TEDxAmsterdam team on stage at the end of the day', nl: 'Het team van TEDxAmsterdam op het podium aan het eind van de dag' } },
+  ],
+  [
+    { n: 'operator-balcony', alt: { en: 'A camera operator on the balcony following a speaker', nl: 'Een cameraman op het balkon volgt een spreker' } },
+    { n: 'speaker-stage-2', alt: { en: 'A speaker mid-talk under a heat map of Amsterdam', nl: 'Een spreker tijdens zijn talk onder een warmtekaart van Amsterdam' } },
+    { n: 'roaming-hall', alt: { en: 'The roaming camera filming from the back of the hall', nl: 'De rondlopende camera filmt achterin de zaal' } },
+  ],
+];
+const large = async (img: ImageMetadata) => (await getImage({ src: img, width: 2200, format: 'webp', quality: 80 })).src;
+let n = 0;
+const rows = await Promise.all(dayRows.map((r) => Promise.all(r.map(async (x) => ({ ...x, img: pic(x.n), big: await large(pic(x.n)), i: n++ })))));
+const ae = pic('after-effects');
+const gb = pic('garageband');
+const stills = ['intro-map', 'intro-logo', 'intro-theme'].map(pic);
+const alt = {
+  wide: { en: 'Two people on stage in a full Grote Zaal, with After Growth? on the screen', nl: 'Twee mensen op het podium in een volle Grote Zaal, met After Growth? op het scherm' },
+  setup: { en: 'Filming on the TEDxAmsterdam stage while it is being built up', nl: 'Filmen op het podium van TEDxAmsterdam tijdens de opbouw' },
+  right: { en: 'Two crew members next to the camera on the right of the empty hall', nl: 'Twee crewleden bij de camera rechts in de lege zaal' },
+  kit: { en: 'A camera operator lining up a shot by the window', nl: 'Een cameraman stelt een shot in bij het raam' },
+  crew: { en: 'The crew on the red circle of the TEDxAmsterdam stage', nl: 'De crew op de rode cirkel van het TEDxAmsterdam-podium' },
+  roam: { en: 'The aftermovie camera in the foyer', nl: 'De aftermovie-camera in de foyer' },
+  ae: { en: 'After Effects with the layers and timeline of the talk intro', nl: 'After Effects met de lagen en tijdlijn van de talkintro' },
+  gb: { en: 'The soundtrack of the talk intros open in GarageBand', nl: 'De soundtrack van de talkintro’s, open in GarageBand' },
+};
+---
+
+<section class="pt-[var(--section)]" data-section="results" aria-labelledby="tx-result">
+  <div class="wrap">
+    <div class="duo">
+      <h2 id="tx-result" class="text-h1" data-split>{c.result.h[lang]}</h2>
+      <p class="text-lead text-ink-2" data-reveal>{c.result.p[lang]}</p>
+    </div>
+    <dl class="nums mt-10">
+      {c.result.numbers.map((x) => (
+        <div data-reveal>
+          <dd class="num text-red" data-count={x.v}>{x.v}{x.suffix?.[lang]}</dd>
+          <dt class="mt-2 text-ink-2">{x.l[lang]}</dt>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <div class="mt-[clamp(2.5rem,5vw,4.5rem)] px-[var(--gap-photo)]" data-section="films">
+    <h3 class="sr-only">{c.result.films[lang]}</h3>
+    {videos.length > 0 ? (
+      <div class="grid gap-[var(--gap-photo)] md:grid-cols-2">{videos.map((v) => <YouTube url={v.url} title={v.title} />)}</div>
+    ) : (
+      <div class="soon" data-photo>
+        <Image src={pic('hall-wide')} alt={alt.wide[lang]} widths={[640, 960, 1400, 2000]} sizes="100vw" class="fill" />
+      </div>
+    )}
+  </div>
+</section>
+
+<section class="pt-[var(--section)]" data-section="preparation" aria-labelledby="tx-prep">
+  <div class="wrap">
+    <div class="duo">
+      <h2 id="tx-prep" class="text-h1" data-split>{c.steps.h[lang]}</h2>
+    </div>
+    <ol class="steps mt-10">
+      {c.steps.list.map((x, i) => (
+        <li data-reveal>
+          <h3 class="flex gap-3 text-h3"><span class="text-red-deep">{i + 1}</span>{x.h[lang]}</h3>
+          <p class="mt-2 max-w-[30ch] text-ink-2">{x.p[lang]}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="pair mt-[clamp(2.5rem,5vw,4.5rem)]">
+    <figure class="ph" data-photo><Image src={pic('stage-setup')} alt={alt.setup[lang]} widths={[640, 960, 1400]} sizes="(min-width: 640px) 50vw, 100vw" class="fill" /></figure>
+    <figure class="ph" data-photo><Image src={pic('camera-right-setup')} alt={alt.right[lang]} widths={[640, 960, 1400]} sizes="(min-width: 640px) 50vw, 100vw" class="fill" /></figure>
+  </div>
+</section>
+
+<CameraPlan lang={lang} />
+
+<section class="kit bg-paper-2" data-section="gear" aria-labelledby="tx-kit">
+  <figure class="kit-ph" data-photo><Image src={pic('camera-window')} alt={alt.kit[lang]} widths={[640, 960, 1400, 1800]} sizes="(min-width: 900px) 50vw, 100vw" class="fill" /></figure>
+  <div class="kit-body">
+    <h2 id="tx-kit" class="text-h2" data-split>{c.kit.h[lang]}</h2>
+    <dl class="mt-8">
+      {c.kit.items.map((k) => (
+        <div class="kit-row" data-reveal>
+          <dt class="font-heading font-semibold">{k.h[lang]}</dt>
+          <dd class="text-ink-2">{k.p[lang]}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<section class="pt-[var(--section)]" data-section="crew" aria-labelledby="tx-team">
+  <div class="wrap">
+    <div class="duo">
+      <h2 id="tx-team" class="text-h1" data-split>{c.team.h[lang]}</h2>
+    </div>
+    <dl class="steps two mt-10">
+      <div data-reveal>
+        <dt class="flex h-10 items-center"><Wordmark class="h-7 w-auto text-ink" /></dt>
+        <dd class="mt-3 max-w-[40ch] text-ink-2">{c.team.pham[lang]}</dd>
+      </div>
+      <div data-reveal>
+        <dt class="flex h-10 items-center"><a href="http://kinesisfilms.nl" target="_blank" rel="noopener" data-cta="tedx-kinesis"><Image src={kinesis} alt="Kinesis Films" height={72} class="partner-logo h-9 w-auto object-contain brightness-0" /></a></dt>
+        <dd class="mt-3 max-w-[40ch] text-ink-2">{c.team.kinesis[lang]}</dd>
+      </div>
+    </dl>
+  </div>
+  <div class="crew-ph mt-[clamp(2.5rem,5vw,4.5rem)]">
+    <figure class="ph" data-photo><Image src={pic('crew')} alt={alt.crew[lang]} widths={[640, 960, 1400, 2000]} sizes="(min-width: 640px) 60vw, 100vw" class="fill" /></figure>
+    <figure class="ph" data-photo><Image src={pic('roaming-foyer')} alt={alt.roam[lang]} widths={[640, 960, 1400]} sizes="(min-width: 640px) 40vw, 100vw" class="fill" /></figure>
+  </div>
+</section>
+
+<section class="pt-[var(--section)]" data-section="event-day" aria-labelledby="tx-day">
+  <div class="wrap pb-8"><h2 id="tx-day" class="text-h1" data-split>{c.day[lang]}</h2></div>
+  <div class="gal">
+    {rows.map((r) => (
+      <div class="gal-row">
+        {r.map((x) => (
+          <a href={x.big} class="ph" data-lightbox={x.i} data-cursor="view" data-reveal>
+            <Image src={x.img} alt={x.alt[lang]} widths={[480, 720, 960, 1400]} sizes={`(min-width: 640px) ${Math.round(100 / r.length)}vw, 100vw`} class="fill" />
+          </a>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<div class="mt-[var(--section)] bg-ink text-paper">
+  <section class="wrap pt-[var(--section)]" data-section="talk-intros" aria-labelledby="tx-design">
+    <div class="duo">
+      <h2 id="tx-design" class="text-h1" data-split>{c.design.h[lang]}</h2>
+      <p class="text-lead text-paper/75" data-reveal>{c.design.p[lang]}</p>
+    </div>
+    {ae && (
+      <figure class="mt-12" data-reveal>
+        <Image src={ae} alt={alt.ae[lang]} widths={[800, 1200, 1800, 2400]} sizes="(min-width: 1680px) 1600px, 96vw" class="shotimg" />
+        <figcaption class="mt-3 text-sm text-paper/60">{c.design.aeCap[lang]}</figcaption>
+      </figure>
+    )}
+    <ol class:list={['stills', ae ? 'mt-8' : 'mt-12']}>
+      {stills.map((s, i) => (
+        <li data-reveal>
+          <Image src={s} alt={c.design.stills[i][lang]} widths={[480, 800, 1200]} sizes="(min-width: 768px) 32vw, 96vw" class="w-full" />
+          <p class="mt-3 text-sm text-paper/60">{c.design.stills[i][lang]}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap py-[var(--section)]" data-section="soundtrack" aria-labelledby="tx-sound">
+    <div class="duo">
+      <h2 id="tx-sound" class="text-h1" data-split>{c.sound.h[lang]}</h2>
+      <p class="text-lead text-paper/75" data-reveal>{c.sound.p[lang]}</p>
+    </div>
+    <figure class="mt-12" data-reveal>
+      <Image src={gb} alt={alt.gb[lang]} widths={[800, 1200, 1800, 2400]} sizes="(min-width: 1680px) 1600px, 96vw" class="shotimg" />
+      <figcaption class="mt-3 text-sm text-paper/60">{c.sound.cap[lang]}</figcaption>
+    </figure>
+    <div class="mt-10" data-reveal><a href={localize('/services/multicam', lang)} class="btn btn-light" data-cta="tedx-multicam">{c.service[lang]}</a></div>
+  </section>
+</div>
+
+<section class="wrap pb-10 pt-[var(--section)]" data-section="earlier-photos" aria-labelledby="tx-before">
+  <div class="duo">
+    <h2 id="tx-before" class="text-h1" data-split>{c.before.h[lang]}</h2>
+    <p class="text-lead text-ink-2" data-reveal>{c.before.p[lang]}</p>
+  </div>
+</section>
+
+<style>
+  /* Every section opens the same way: heading left, one short line right. */
+  .duo { display: grid; gap: 1rem 3rem; }
+  .duo > h2 { text-wrap: balance; }
+  .duo > p { max-width: 40ch; line-height: 1.3; text-wrap: pretty; }
+  .soon { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-ink); }
+  .nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .nums > div { display: flex; flex-direction: column; border-top: 1px solid var(--color-line); padding-top: 1.25rem; }
+  .num { font-family: var(--font-heading); font-weight: 700; font-size: clamp(3rem, 2rem + 3.6vw, 6rem); line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap; }
+  .steps { display: grid; gap: 2rem 1.5rem; }
+  .steps > * { border-top: 1px solid var(--color-line); padding-top: 1.25rem; }
+  .ph { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--color-paper-3); }
+  .ph :global(img) { transition: transform 1.2s var(--ease-out-expo); }
+  a.ph:hover :global(img) { transform: scale(1.03); }
+  .pair, .crew-ph, .gal { display: grid; gap: var(--gap-photo); padding-inline: var(--gap-photo); }
+  .gal-row { display: grid; gap: var(--gap-photo); }
+  .kit { display: grid; }
+  .kit-ph { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+  .kit-body { padding: clamp(2.5rem, 5vw, 6rem) var(--gutter); }
+  .kit-row { display: grid; gap: 0.25rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--color-line); }
+  .stills { display: grid; gap: 1.5rem 0.75rem; }
+  .shotimg { width: 100%; height: auto; border-radius: 0.625rem; }
+  .kit > * { min-width: 0; }
+  @media (min-width: 640px) {
+    .pair { grid-template-columns: 1fr 1fr; }
+    .crew-ph { grid-template-columns: 3fr 2fr; }
+    .crew-ph .ph { aspect-ratio: auto; }
+    .crew-ph .ph:first-child { aspect-ratio: 3 / 2; }
+    .gal-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .kit-row { grid-template-columns: 10rem 1fr; }
+  }
+  @media (min-width: 768px) { .soon { aspect-ratio: 16 / 9; max-height: 100svh; width: 100%; } .duo { grid-template-columns: 1fr 1fr; align-items: end; } .stills { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 900px) {
+    .kit { grid-template-columns: 1fr 1fr; }
+    .kit-ph { aspect-ratio: auto; }
+    .nums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .steps:not(.two) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+</style>

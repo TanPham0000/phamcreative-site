@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import { project as projectLd, breadcrumbs } from '../../../lib/schema';
 import Base from '../../../layouts/Base.astro';
 import ProjectPage from '../../../components/ProjectPage.astro';
+import TedxCase from '../../../components/TedxCase.astro';
 import { getProjects } from '../../../lib/projects';
 
 export async function getStaticPaths() {
@@ -18,5 +19,7 @@ const share = await getImage({ src: project.cover.src, width: 1200, height: 630,
   image={share.src}
   schema={[projectLd({ ...project, image: share.src }, 'nl'), breadcrumbs([{ name: 'Projecten', path: '/projects' }, { name: project.nl.title || project.en.title, path: `/projects/${project.slug}` }], 'nl')]}
 >
-  <ProjectPage project={project} lang="nl" />
+  <ProjectPage project={project} lang="nl" flagship={project.slug === 'tedx-amsterdam'}>
+    {project.slug === 'tedx-amsterdam' && <TedxCase slot="case" lang="nl" videos={project.videos} />}
+  </ProjectPage>
 </Base>

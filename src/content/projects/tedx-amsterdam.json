@@ -4,16 +4,20 @@
   "order": 1,
   "featured": true,
   "year": "2026",
-  "client": "",
-  "category": "Photography",
-  "credits": "Tân Pham, Stijn Zwaard",
+  "client": "TEDxAmsterdam",
+  "category": "Multicam, design and photography",
+  "credits": "PHAM. Creative, Kinesis Films, Dentsu Lab (visual concept)",
   "next": "sunrock-x-welkoop",
   "externalLink": null,
   "cover": {
-    "src": "../../assets/projects/tedx-amsterdam/cover-pJRHgAzhVLVR0Igip3yDzOSj4G8.jpg",
-    "alt": "Two speakers on stage in front of the illuminated TEDx Amsterdam letters"
+    "src": "../../assets/projects/tedx-amsterdam/main/hall-full.jpg",
+    "alt": "A speaker on the TEDxAmsterdam stage in a full Grote Zaal at Pakhuis de Zwijger, seen from the balcony"
   },
   "gallery": [
+    {
+      "src": "../../assets/projects/tedx-amsterdam/cover-pJRHgAzhVLVR0Igip3yDzOSj4G8.jpg",
+      "alt": "Two speakers on stage in front of the illuminated TEDx Amsterdam letters"
+    },
     {
       "src": "../../assets/projects/tedx-amsterdam/01-inmHtwHU0yj2BCzNJQj1ifRq3w.jpg",
       "alt": "Speaker addressing a seated audience in a bright breakout room at TEDx Amsterdam"
@@ -53,23 +57,23 @@
   ],
   "videos": [],
   "en": {
-    "title": "TEDx Amsterdam",
-    "description": "From the TEDxAmsterdam stage straight to the feed. Photos shot, edited and delivered while the event was still on.",
-    "challenge": "A TEDx stage produces its best moments in seconds, and their value drops the longer they sit on a card. The challenge was to cover a full day of talks and deliver social-ready frames while the event was still running, without the coverage itself becoming a presence in the room.",
-    "approach": "We covered the full day of talks as photographers and edited between sessions, so the best stage moments were ready to post before the day ended.",
-    "results": "<p>Speakers and attendees shared the photos while the room was still full.</p><p>Posts with our photos passed 100,000 views on LinkedIn and Instagram.</p>",
-    "delivery": "Ready-to-post photos of the speakers and the room, delivered while the event was still running."
+    "title": "TEDxAmsterdam 2026",
+    "description": "Nine live talks on three cameras. We made the intros and the music too.",
+    "challenge": "Film nine live talks without a second take, and turn one day into 22 films.",
+    "approach": "A 3D camera plan, one crew with Kinesis Films, and intros and music made in-house.",
+    "results": "<p>The recap was delivered the day after the event.</p>",
+    "delivery": "Nine talks, an aftermovie, ten social clips, a partner reel and a recap."
   },
   "nl": {
-    "title": "TEDx Amsterdam",
-    "description": "Van het TEDxAmsterdam-podium direct naar de feed. Foto’s gemaakt, bewerkt en geleverd terwijl het event nog bezig was.",
-    "challenge": "Een TEDx-podium levert zijn beste momenten in een paar seconden op, en de waarde ervan neemt af naarmate ze langer op een geheugenkaart blijven staan. De uitdaging was om een volledige dag aan talks vast te leggen en beelden te leveren die direct geschikt zijn voor social media, terwijl het evenement nog bezig was, zonder dat de fotografen zelf in de zaal stoorden.",
-    "approach": "We fotografeerden de hele dag aan talks en bewerkten tussen de sessies door, zodat de beste momenten klaar waren om te posten voordat de dag voorbij was.",
-    "results": "<p>Sprekers en bezoekers deelden de foto’s terwijl de zaal nog vol zat.</p><p>Berichten met onze foto’s haalden meer dan 100.000 weergaven op LinkedIn en Instagram.</p>",
-    "delivery": "Foto’s van de sprekers en de zaal, klaar om te posten, geleverd terwijl het event nog liep."
+    "title": "TEDxAmsterdam 2026",
+    "description": "Negen live talks met drie camera’s. Ook de intro’s en de muziek maakten we zelf.",
+    "challenge": "Negen live talks filmen zonder tweede take, en van één dag 22 films maken.",
+    "approach": "Een cameraplan in 3D, één crew met Kinesis Films, en intro’s en muziek uit eigen huis.",
+    "results": "<p>De recap was de dag na het event geleverd.</p>",
+    "delivery": "Negen talks, een aftermovie, tien socialclips, een partnerreel en een recap."
   },
   "seo": {
-    "title": "TEDx Amsterdam - PHAM. Creative",
-    "description": "Same-day event photography that took TEDx Amsterdam's stage moments straight to the feed."
+    "title": "TEDxAmsterdam 2026 multicam case | PHAM. Creative",
+    "description": "22 films from one day at TEDxAmsterdam 2026: nine talks on three cameras, an aftermovie, social clips, talk intros and a custom soundtrack."
   }
 }
